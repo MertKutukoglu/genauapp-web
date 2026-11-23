@@ -9,7 +9,7 @@ import {
   TranslationLangToggle,
   DictWordViewTracker,
 } from "@/components/molecules/Dictionary";
-import { getAllSlugs, getEntryBySlug } from "@/lib/dictionary/data";
+import { getEntryBySlug, getTopEntries } from "@/lib/dictionary/data";
 import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 
 /**
@@ -22,9 +22,17 @@ import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 
 export const revalidate = 3600;
 
+/**
+ * Pre-generate only the top 50 slugs at build; the rest render
+ * on-demand on first request and then cache for `revalidate`
+ * seconds like any ISR page. Shrinks per-deploy ISR writes from
+ * ~3,400 to 50 while keeping SEO identical: Google receives the
+ * same SSR HTML, canonical, and metadata on any uncached slug it
+ * crawls, and the sitemap still lists every published word.
+ */
 export async function generateStaticParams() {
-  const slugs = await getAllSlugs();
-  return slugs.map((slug) => ({ slug }));
+  const top = await getTopEntries(50);
+  return top.map((e) => ({ slug: e.slug }));
 }
 
 export async function generateMetadata({
