@@ -111,3 +111,44 @@ export const CardOnly_Verb: Story = {
     </div>
   ),
 };
+
+/* -----------------------------------------------------------------
+ *  Verb Grammar v2.1 fixtures
+ *
+ *  Six verbs seeded from live dict_entries with the full v2.1 details
+ *  payload (partizip1/2, perfekt / plusquamperfekt / futur1 / konjunktiv1 /
+ *  konjunktiv2 / konjunktiv2_wuerde tables, imperativ, auxiliary_alt,
+ *  ersatzinfinitiv). The current GrammarInfoDisclosure does not yet read
+ *  the new fields, so these stories render the same way as the
+ *  hand-authored verbs for now. They start to diverge in Faz 1.
+ * ----------------------------------------------------------------- */
+
+export const VerbV2_Anrufen: Story = {
+  name: "Verb v2.1 · anrufen (separable, EN, open)",
+  render: () => pageOpen("anrufen", "en"),
+};
+
+export const VerbV2_SichAnmelden: Story = {
+  name: "Verb v2.1 · sich anmelden (reflexive, TR, open)",
+  render: () => pageOpen("anmelden-verb", "tr"),
+};
+
+export const VerbV2_Fahren: Story = {
+  name: "Verb v2.1 · fahren (auxiliary_alt haben/sein, EN, open)",
+  render: () => pageOpen("fahren", "en"),
+};
+
+export const VerbV2_Koennen: Story = {
+  name: "Verb v2.1 · können (modal, ersatzinfinitiv, EN, open)",
+  render: () => pageOpen("koennen", "en"),
+};
+
+export const VerbV2_Regnen: Story = {
+  name: "Verb v2.1 · regnen (impersonal, er/sie/es only, EN, open)",
+  render: () => pageOpen("regnen", "en"),
+};
+
+export const VerbV2_Haben: Story = {
+  name: "Verb v2.1 · haben (konjunktiv2 synthetic-preferred, EN, open)",
+  render: () => pageOpen("haben", "en"),
+};

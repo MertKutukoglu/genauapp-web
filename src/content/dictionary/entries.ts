@@ -1,4 +1,5 @@
 import type { DictionaryEntry } from "@/components/molecules/Dictionary/types";
+import { VERB_V2_ENTRIES } from "./verbs.v2";
 
 /**
  * Prototype dictionary entries, hand-authored for the first
@@ -14,7 +15,7 @@ import type { DictionaryEntry } from "@/components/molecules/Dictionary/types";
  *   - adjective with comparison tiles (gut)
  */
 
-export const DICT_ENTRIES: DictionaryEntry[] = [
+const HAND_AUTHORED: DictionaryEntry[] = [
   {
     slug: "journalist",
     german: "Journalist",
@@ -340,6 +341,19 @@ export const DICT_ENTRIES: DictionaryEntry[] = [
       superlativ: "am besten",
     },
   },
+];
+
+/**
+ * All prototype dictionary entries, combining the original hand-authored
+ * set with the Verb Grammar v2.1 verb fixtures (`verbs.v2.ts`). The v2.1
+ * entries deliberately override any older `anrufen` or similar slugs so
+ * Storybook shows the richer shape while the component rewrites are
+ * being built.
+ */
+const V2_SLUGS = new Set(VERB_V2_ENTRIES.map((e) => e.slug));
+export const DICT_ENTRIES: DictionaryEntry[] = [
+  ...HAND_AUTHORED.filter((e) => !V2_SLUGS.has(e.slug)),
+  ...VERB_V2_ENTRIES,
 ];
 
 export function getEntry(slug: string): DictionaryEntry | undefined {

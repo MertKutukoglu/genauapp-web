@@ -62,12 +62,85 @@ export interface NounDetails {
   nDeclension?: boolean;
 }
 
+/**
+ * Imperativ is a 3-row paradigm (du, ihr, Sie), not the 6-person
+ * grid the other tenses use. Any of the three may be absent (impersonal
+ * verbs, 3rd-person-only verbs). `null` means the verb has no
+ * imperative at all (modal verbs).
+ */
+export interface ImperativeForms {
+  du?: string;
+  ihr?: string;
+  Sie?: string;
+}
+
+/**
+ * Alternate auxiliary for verbs that take both (fahren: sein by default,
+ * haben with a direct object; similar for ziehen, stehen, …). The three
+ * `when*` fields are the same explanation in DE / EN / TR; the UI picks
+ * the one matching the current language.
+ */
+export interface AuxiliaryAlt {
+  auxiliary: "haben" | "sein";
+  whenDe?: string;
+  whenEn?: string;
+  whenTr?: string;
+}
+
 export interface VerbDetails {
+  /** Präsens (ich rufe an, …). */
   present?: ConjugationRow[];
+  /** Präteritum (ich rief an, …). */
   praeteritum?: ConjugationRow[];
+  /** Perfekt, full 6-person table (ich habe angerufen, …). Separate from
+   *  `perfektForm`, which is a single display string ("hat angerufen"). */
+  perfekt?: ConjugationRow[];
+  /** Plusquamperfekt (ich hatte angerufen, …). */
+  plusquamperfekt?: ConjugationRow[];
+  /** Futur I (ich werde anrufen, …). */
+  futur1?: ConjugationRow[];
+  /** Konjunktiv I (ich rufe an, er rufe an, …). Mostly relevant for
+   *  3rd-person reported speech, but stored for all persons. */
+  konjunktiv1?: ConjugationRow[];
+  /** Konjunktiv II synthetic (ich käme, ich riefe an, …). For weak
+   *  verbs this is identical to Präteritum, by design. */
+  konjunktiv2?: ConjugationRow[];
+  /** Konjunktiv II würde-form (ich würde anrufen, …). `null` when the
+   *  verb never takes würde-form (sein, haben, werden, modal verbs);
+   *  undefined when we simply don't have data. */
+  konjunktiv2Wuerde?: ConjugationRow[] | null;
+  /** Imperativ. `null` for modal verbs (which have no imperative). */
+  imperativ?: ImperativeForms | null;
+  /** Alternate Perfekt when the verb has two auxiliaries (fahren:
+   *  haben with a direct object). Paired with `auxiliaryAlt`. */
+  perfektAlt?: ConjugationRow[];
+  /** Alternate Plusquamperfekt for the same case. */
+  plusquamperfektAlt?: ConjugationRow[];
+  /** Ersatzinfinitiv Perfekt for modal verbs ("habe … können"). The
+   *  "…" marker is where the main verb goes. Stored under the `ich`
+   *  slot in the DB, so a single row here is the norm. */
+  perfektErsatzinfinitiv?: ConjugationRow[];
+  /** Ersatzinfinitiv Plusquamperfekt ("hatte … können"). */
+  plusquamperfektErsatzinfinitiv?: ConjugationRow[];
+  /** Partizip I (present participle, "anrufend"). */
+  partizip1?: string;
+  /** Partizip II (past participle, "angerufen"). Same participle that
+   *  appears inside `perfektForm`. */
+  partizip2?: string;
+  /** Primary auxiliary (sein / haben). */
   auxiliary?: "haben" | "sein";
-  perfektForm?: string;    // "hat buchstabiert"
+  /** Full Perfekt display string ("hat angerufen"). Useful on its own
+   *  as a header tile, distinct from the full `perfekt` table. */
+  perfektForm?: string;
   separablePrefix?: string;
+  /** Which Konjunktiv II variant to show by default. Verbs where the
+   *  synthetic form sounds natural prefer "synthetic" (haben, sein,
+   *  modal verbs); most others prefer "wuerde". */
+  konjunktiv2Preferred?: "synthetic" | "wuerde";
+  auxiliaryAlt?: AuxiliaryAlt;
+  /** True when the verb exists only in 3rd-person singular (regnen,
+   *  geschehen, …). Derived at transform time from the data shape; UI
+   *  renders only the present person(s). */
   impersonal?: boolean;
 }
 
