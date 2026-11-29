@@ -152,12 +152,12 @@ export function GrammarInfoModule({
         <NounGrammarCard entry={entry} locale={locale} />
       ) : null}
 
-      {hasConjugation ? (
-        <ConjugationCard entry={entry} locale={locale} />
+      {isVerb ? (
+        <VerbGrammarCard entry={entry} locale={locale} tags={tags} />
       ) : null}
 
-      {hasPerfekt || (isVerb && tags.length > 0) ? (
-        <PerfektAndTagsCard entry={entry} locale={locale} tags={tags} />
+      {hasConjugation ? (
+        <ConjugationCard entry={entry} locale={locale} />
       ) : null}
 
       {hasComparison ? (
@@ -403,6 +403,101 @@ function NounGrammarCard({
         </>
       ) : null}
     </SubCard>
+  );
+}
+
+/* ================================================================ *
+ *  Verb grammar card                                                *
+ *                                                                   *
+ *  iOS parity: GenauAppDictionary/Features/WordDetail/Sections/     *
+ *  VerbGrammarView.swift. Faz 1 scope is the top layer only:        *
+ *                                                                   *
+ *    1. Perfekt tile row    (Hilfsverb + Perfekt form)              *
+ *    2. Partizip tile row   (Partizip I + Partizip II)              *
+ *    3. Tags pill row       (web-only; iOS carries tags elsewhere)  *
+ *                                                                   *
+ *  The pill stepper and per-tense conjugation grids land in Faz 2.  *
+ *  Until then the existing ConjugationCard (Präsens/Präteritum      *
+ *  swipe) still renders below this card.                            *
+ * ================================================================ */
+
+/** Auxiliary chip colours, lifted from iOS GrammarTag tokens so the
+ *  two platforms show the same violet/cyan split for sein/haben. */
+const HILFSVERB_COLOR: Record<"haben" | "sein", string> = {
+  haben: "#0891B2", // iOS hatHaben cyan
+  sein: "#7C3AED",  // iOS hatSein violet
+};
+
+function VerbGrammarCard({
+  entry,
+  locale,
+  tags,
+}: {
+  entry: DictionaryEntry;
+  locale: DictLocale;
+  tags: DictionaryEntry["tags"];
+}) {
+  const v = entry.verb!;
+  const hasPerfekt = !!v.auxiliary || !!v.perfektForm;
+  const hasPartizip = !!v.partizip1 || !!v.partizip2;
+  const hasTags = tags.length > 0;
+
+  if (!hasPerfekt && !hasPartizip && !hasTags) return null;
+
+  return (
+    <>
+      {hasPerfekt ? (
+        <SubCard title={pick(STR.perfekt, locale)}>
+          <div className="grid grid-cols-2 gap-2">
+            {v.auxiliary ? (
+              <Tile
+                label={pick(STR.auxiliary, locale)}
+                value={v.auxiliary}
+                valueColor={HILFSVERB_COLOR[v.auxiliary]}
+                outlined
+              />
+            ) : (
+              <div />
+            )}
+            {v.perfektForm ? (
+              <Tile
+                label={pick(STR.perfektForm, locale)}
+                value={v.perfektForm}
+              />
+            ) : (
+              <div />
+            )}
+          </div>
+        </SubCard>
+      ) : null}
+
+      {hasPartizip ? (
+        <SubCard title="Partizip">
+          <div className="grid grid-cols-2 gap-2">
+            {v.partizip1 ? (
+              <Tile label="Partizip I" value={v.partizip1} />
+            ) : (
+              <div />
+            )}
+            {v.partizip2 ? (
+              <Tile label="Partizip II" value={v.partizip2} />
+            ) : (
+              <div />
+            )}
+          </div>
+        </SubCard>
+      ) : null}
+
+      {hasTags ? (
+        <SubCard title={pick(STR.tags, locale)}>
+          <div className="flex flex-wrap gap-2">
+            {tags.map((t) => (
+              <GrammarTagPill key={t.key} tag={t} />
+            ))}
+          </div>
+        </SubCard>
+      ) : null}
+    </>
   );
 }
 
