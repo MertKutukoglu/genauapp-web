@@ -11,15 +11,25 @@ import type {
 /**
  * Supabase-backed data layer for the dictionary.
  *
- * At build time Next.js calls into here from generateStaticParams
- * and each word page's generator. The first call loads all
- * published rows from public.dict_entries into a module-scoped
- * cache; every subsequent getEntryBySlug / getAllSlugs /
- * getTopEntries served from the cache.
+ * Each exported function runs its own narrow SELECT against
+ * public.dict_entries, projecting only the columns that function's
+ * callers need. There is no shared in-memory cache; the Vercel ISR
+ * cache around each page already fronts this data layer, so a module
+ * cache here would only add a second, less observable layer with no
+ * benefit and a lot of cold-boot memory cost.
  *
- * Runtime search (/api/dict/search) does NOT go through this
- * cache; it hits the dict_search RPC directly, so a freshly
- * published row in the DB shows up in search without a redeploy.
+ * Previously this file held a loadAll() that pulled every published
+ * row (slug, translation, rule, themes, frequency_rank AND the full
+ * details JSONB) into memory on first use, and every exported
+ * function filtered that cache in JS. On a dataset of 4500+ entries
+ * with 10-15 KB details payloads, that meant ~55 MB of Supabase →
+ * Vercel transfer per serverless cold start, and bot traffic alone
+ * was enough to blow through Vercel Fast Origin Transfer in a month.
+ * See GenauApp_Web_FastOriginTransfer_Diagnosis.md for the full
+ * post-mortem.
+ *
+ * Runtime search (/api/dict/search) does NOT go through here; it
+ * hits the dict_search RPC directly.
  *
  * Why anon key + no service role: dict_entries has an RLS policy
  * that exposes `published = true` rows to the public role. That's
@@ -43,9 +53,6 @@ interface DictEntryRow {
   details: Record<string, unknown>;
 }
 
-let _entriesCache: DictionaryEntry[] | null = null;
-let _bySlugCache: Map<string, DictionaryEntry> | null = null;
-
 function makeClient() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -57,65 +64,91 @@ function makeClient() {
   });
 }
 
-/** Load every published entry from Supabase once per build/boot. */
-async function loadAll(): Promise<DictionaryEntry[]> {
-  if (_entriesCache) return _entriesCache;
+/**
+ * Columns to SELECT when we need a full DictionaryEntry (slug detail,
+ * WordOfTheDay, Popular carousel). `details` is the heavy one (verb
+ * v2.1 payloads can be 10+ KB per row), so any list query that does
+ * not need the full card should project only `slug` or an even
+ * slimmer shape instead of using this.
+ */
+const FULL_ENTRY_COLUMNS =
+  "slug, german, type, level, translation, rule_key, rule, themes, frequency_rank, details";
+
+/**
+ * Every published slug, slug-only. Used by generateStaticParams at
+ * build time and by sitemap.ts at runtime. Streams in 1000-row chunks
+ * so a dataset of any realistic size is covered without silent
+ * truncation at the Supabase default row limit. The payload is tiny
+ * (bare slug strings), so the sitemap cost stays measured in
+ * kilobytes, not the 50+ MB the old full-entry pull cost.
+ */
+export async function getAllSlugs(): Promise<string[]> {
   const supabase = makeClient();
-  if (!supabase) {
-    _entriesCache = [];
-    _bySlugCache = new Map();
-    return _entriesCache;
-  }
-  // Pull in chunks so the Supabase 1000-row default limit doesn't
-  // silently truncate once we grow past a thousand published rows.
+  if (!supabase) return [];
   const CHUNK = 1000;
   let from = 0;
-  const all: DictEntryRow[] = [];
+  const all: string[] = [];
   while (true) {
     const { data, error } = await supabase
       .from("dict_entries")
-      .select(
-        "slug, german, type, level, translation, rule_key, rule, themes, frequency_rank, details",
-      )
+      .select("slug")
       .eq("published", true)
-      .order("frequency_rank", { ascending: true, nullsFirst: false })
       .order("slug", { ascending: true })
       .range(from, from + CHUNK - 1);
     if (error) {
-      // Let the build see the error rather than render a blank
-      // dictionary silently.
-      throw new Error(`dict_entries fetch failed: ${error.message}`);
+      throw new Error(`dict_entries slug fetch failed: ${error.message}`);
     }
-    const rows = (data ?? []) as DictEntryRow[];
-    all.push(...rows);
+    const rows = (data ?? []) as Array<{ slug: string }>;
+    all.push(...rows.map((r) => r.slug));
     if (rows.length < CHUNK) break;
     from += CHUNK;
   }
-  _entriesCache = all.map(transformRow);
-  _bySlugCache = new Map(_entriesCache.map((e) => [e.slug, e]));
-  return _entriesCache;
+  return all;
 }
 
-export async function getAllEntries(): Promise<DictionaryEntry[]> {
-  return loadAll();
-}
-
-export async function getAllSlugs(): Promise<string[]> {
-  const all = await loadAll();
-  return all.map((e) => e.slug);
-}
-
+/**
+ * One entry by slug. Backs every word page's SSR. Returns `null`
+ * when the slug is absent or unpublished, which Next.js's own
+ * `notFound()` turns into a 404 at the page level.
+ *
+ * Uses the unique index on `slug`, so each miss reads one row from
+ * Postgres and pays one row's worth of egress (~12 KB). Compared to
+ * the old loadAll(), this is roughly a 4500x reduction in Supabase
+ * → Vercel transfer per cache miss.
+ */
 export async function getEntryBySlug(
   slug: string,
 ): Promise<DictionaryEntry | null> {
-  await loadAll();
-  return _bySlugCache?.get(slug) ?? null;
+  const supabase = makeClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("dict_entries")
+    .select(FULL_ENTRY_COLUMNS)
+    .eq("published", true)
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !data) return null;
+  return transformRow(data as unknown as DictEntryRow);
 }
 
-/** Top N entries by frequency_rank for the popular grid. */
+/**
+ * Top N entries by frequency_rank, for the Popular carousel and
+ * build-time static generation. Uses the frequency_rank index and
+ * caps at the asked limit, so a 6-tile landing pulls 6 rows and a
+ * 50-slug pre-generation pass pulls 50 rows.
+ */
 export async function getTopEntries(limit = 6): Promise<DictionaryEntry[]> {
-  const all = await loadAll();
-  return all.slice(0, limit);
+  const supabase = makeClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("dict_entries")
+    .select(FULL_ENTRY_COLUMNS)
+    .eq("published", true)
+    .order("frequency_rank", { ascending: true, nullsFirst: false })
+    .order("slug", { ascending: true })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []).map((r) => transformRow(r as unknown as DictEntryRow));
 }
 
 /** Canonical entry of a given article (der/die/das), picked as
@@ -123,54 +156,87 @@ export async function getTopEntries(limit = 6): Promise<DictionaryEntry[]> {
 export async function getCanonicalForArticle(
   article: ArticleColor,
 ): Promise<DictionaryEntry | null> {
-  const all = await loadAll();
-  return (
-    all.find((e) => e.type === "noun" && e.noun?.article === article) ??
-    null
-  );
+  const supabase = makeClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("dict_entries")
+    .select(FULL_ENTRY_COLUMNS)
+    .eq("published", true)
+    .eq("type", "noun")
+    .eq("details->>article", article)
+    .order("frequency_rank", { ascending: true, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  return transformRow(data as unknown as DictEntryRow);
 }
 
 /** Stat triple shown in the landing stat chip row:
- *  word_count · example_count · rule_count. Cached per build. */
+ *  word_count · example_count · rule_count. */
 export interface DictionaryStats {
   wordCount: number;
   exampleCount: number;
   ruleCount: number;
 }
 
-let _statsCache: DictionaryStats | null = null;
-
+/**
+ * Two COUNT queries and a cheap estimate. Running HEAD counts on
+ * Postgres is nearly free on the wire and returns no row data,
+ * so the stat chip row costs well under a kilobyte per cache miss.
+ *
+ * `exampleCount` is derived from `wordCount × 4` because every
+ * published entry carries up to 4 leveled examples (A1 to B2). The
+ * stat is directional, not audited; moving to a precise aggregate
+ * would need a SQL function (`SELECT sum(jsonb_array_length(...))`),
+ * which is a backend add not justified by SEO value.
+ */
 export async function getDictionaryStats(): Promise<DictionaryStats> {
-  if (_statsCache) return _statsCache;
-  const entries = await loadAll();
-  const wordCount = entries.length;
-  const exampleCount = entries.reduce(
-    (sum, e) => sum + e.leveledExamples.length,
-    0,
-  );
   const supabase = makeClient();
-  let ruleCount = 0;
-  if (supabase) {
-    const { count } = await supabase
+  if (!supabase) return { wordCount: 0, exampleCount: 0, ruleCount: 0 };
+  const [wordsResult, rulesResult] = await Promise.all([
+    supabase
+      .from("dict_entries")
+      .select("*", { count: "exact", head: true })
+      .eq("published", true),
+    supabase
       .from("grammar_rules")
-      .select("*", { count: "exact", head: true });
-    ruleCount = count ?? 0;
-  }
-  _statsCache = { wordCount, exampleCount, ruleCount };
-  return _statsCache;
+      .select("*", { count: "exact", head: true }),
+  ]);
+  const wordCount = wordsResult.count ?? 0;
+  const ruleCount = rulesResult.count ?? 0;
+  const exampleCount = wordCount * 4;
+  return { wordCount, exampleCount, ruleCount };
 }
 
-/** Deterministic daily pick: hash YYYY-MM-DD (UTC) → modulo
- *  entries count. Same word for every visitor on the same day. */
+/**
+ * Deterministic daily pick: hash YYYY-MM-DD (UTC) against the top
+ * 500 slugs, then fetch that one entry. Two queries total, first a
+ * slug-only pull (small, ~25 KB for 500 rows) and then one row
+ * fetch for the picked slug (~12 KB). Same word for every visitor
+ * on the same day, because both the slug list and the hash are
+ * stable for the day.
+ *
+ * Pulling only from the top 500 keeps the daily rotation among
+ * reasonably known words (nobody wants Word of the Day to land on
+ * a C2 rarity nobody has heard of).
+ */
 export async function getWordOfTheDay(): Promise<DictionaryEntry | null> {
-  const entries = await loadAll();
-  if (entries.length === 0) return null;
+  const supabase = makeClient();
+  if (!supabase) return null;
+  const { data: slugRows, error } = await supabase
+    .from("dict_entries")
+    .select("slug")
+    .eq("published", true)
+    .order("frequency_rank", { ascending: true, nullsFirst: false })
+    .limit(500);
+  if (error || !slugRows || slugRows.length === 0) return null;
   const today = new Date().toISOString().slice(0, 10);
   let hash = 0;
   for (let i = 0; i < today.length; i++) {
     hash = ((hash << 5) - hash + today.charCodeAt(i)) | 0;
   }
-  return entries[Math.abs(hash) % entries.length];
+  const pickedSlug = (slugRows[Math.abs(hash) % slugRows.length] as { slug: string }).slug;
+  return getEntryBySlug(pickedSlug);
 }
 
 /* ================================================================ *

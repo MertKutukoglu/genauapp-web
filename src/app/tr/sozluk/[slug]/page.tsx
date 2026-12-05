@@ -12,7 +12,11 @@ import {
 import { getEntryBySlug, getTopEntries } from "@/lib/dictionary/data";
 import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 
-export const revalidate = 3600;
+/**
+ * ISR cache lifetime, 24 hours. See /dictionary/[slug]/page.tsx for
+ * the full note, both locales share the same cache strategy.
+ */
+export const revalidate = 86400;
 
 /**
  * Pre-generate only the top 50 slugs at build; the rest render

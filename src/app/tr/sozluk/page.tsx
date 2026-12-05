@@ -9,7 +9,7 @@ import {
   TranslationLangToggle,
 } from "@/components/molecules/Dictionary";
 import {
-  getAllEntries,
+  getTopEntries,
   getDictionaryStats,
   getWordOfTheDay,
 } from "@/lib/dictionary/data";
@@ -29,11 +29,19 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 3600;
+/**
+ * ISR cache lifetime, 24 hours. The dict_entries dataset changes
+ * slowly, so a daily revalidate is enough and keeps per-cache-miss
+ * egress down. See GenauApp_Web_FastOriginTransfer_Diagnosis.md.
+ */
+export const revalidate = 86400;
 
 export default async function SozlukLandingPage() {
+  // Only pull what the landing renders (6 Popular + stats + WOTD).
+  // Previously called getAllEntries(), which pulled ~55 MB per cache
+  // miss to show a 6-card carousel.
   const [entries, stats, wotd] = await Promise.all([
-    getAllEntries(),
+    getTopEntries(6),
     getDictionaryStats(),
     getWordOfTheDay(),
   ]);

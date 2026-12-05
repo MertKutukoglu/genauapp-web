@@ -17,6 +17,15 @@ import { getAllSlugs } from "@/lib/dictionary/data";
  * www-prefixed variants as separate sites and splits authority.
  */
 
+/**
+ * Regenerate at most once a day. Every bot (Google, Bing, GPTBot,
+ * Perplexity, ChatGPT-User, Ahrefs, SemRush, ...) fetches sitemap.xml
+ * repeatedly; without this cap, every fetch was pulling the full
+ * dict_entries slug list fresh. A 24h cache keeps the per-fetch
+ * origin cost at zero for most of the day.
+ */
+export const revalidate = 86400;
+
 const BASE = "https://www.genauapp.io";
 
 interface StaticPair {

@@ -20,7 +20,13 @@ import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
  * to acquire its own URL.
  */
 
-export const revalidate = 3600;
+/**
+ * ISR cache lifetime, 24 hours. Word entries change slowly (new word
+ * batches, not continuous edits). A 24h window keeps Vercel Fast
+ * Origin Transfer in check by making each slug a cache miss at most
+ * once a day. See GenauApp_Web_FastOriginTransfer_Diagnosis.md.
+ */
+export const revalidate = 86400;
 
 /**
  * Pre-generate only the top 50 slugs at build; the rest render
