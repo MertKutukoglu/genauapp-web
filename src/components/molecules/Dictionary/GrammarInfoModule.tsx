@@ -401,6 +401,10 @@ function VerbGrammarCard({
                 <div />
               )}
             </div>
+
+            {v.auxiliaryAlt ? (
+              <AuxiliaryAltLine aux={v.auxiliaryAlt} locale={locale} />
+            ) : null}
           </div>
         ) : null}
 
@@ -428,6 +432,42 @@ function VerbGrammarCard({
         ) : null}
       </div>
     </SubCard>
+  );
+}
+
+/* ---------------------------------------------------------------- *
+ *  Alternative-auxiliary line for verbs that take both (fahren,    *
+ *  stehen, sitzen, fliegen, liegen, reiten, ...). Compact note     *
+ *  under the primary Hilfsverb tile row.                           *
+ * ---------------------------------------------------------------- */
+
+function AuxiliaryAltLine({
+  aux,
+  locale,
+}: {
+  aux: NonNullable<DictionaryEntry["verb"]>["auxiliaryAlt"];
+  locale: DictLocale;
+}) {
+  if (!aux) return null;
+  const when =
+    locale === "tr"
+      ? aux.whenTr ?? aux.whenEn ?? aux.whenDe
+      : aux.whenEn ?? aux.whenTr ?? aux.whenDe;
+  const color = HILFSVERB_COLOR[aux.auxiliary];
+  return (
+    <div
+      className="font-sans text-[13px] leading-snug text-fg-muted"
+      style={{ marginTop: 4 }}
+    >
+      {pick(STR.alsoAuxiliary, locale)}{" "}
+      <span
+        className="font-semibold"
+        style={{ color }}
+      >
+        {aux.auxiliary}
+      </span>
+      {when ? <> : {when}</> : null}
+    </div>
   );
 }
 

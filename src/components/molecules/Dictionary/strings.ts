@@ -179,6 +179,11 @@ export const STR = {
     tr: "Fiil bilgileri",
   } satisfies S,
 
+  alsoAuxiliary: {
+    en: "Also",
+    tr: "Ayrıca",
+  } satisfies S,
+
   partizip: {
     en: "Partizip",
     tr: "Partizip",
