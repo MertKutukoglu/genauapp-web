@@ -138,7 +138,6 @@ export function GrammarInfoModule({
         </div>
       )}
 
-      <FlagCard entry={entry} locale={locale} />
       <SummaryRow entry={entry} locale={locale} tLang={tLang} />
 
       {hasNounGrammar ? (
@@ -175,6 +174,10 @@ export function GrammarInfoModule({
           tLang={tLang}
         />
       ) : null}
+
+      {/* Flag card last: an escape hatch for data errors, read only
+          when the user has scrolled past the real content. */}
+      <FlagCard entry={entry} locale={locale} />
     </section>
   );
 }
@@ -432,50 +435,67 @@ function VerbGrammarCard({
   // translation), not here. This card is only for the tile rows.
   if (!hasPerfekt && !hasPartizip) return null;
 
+  // One combined "Fiil bilgileri" (Verb details) card: Perfekt row
+  // (auxiliary + perfektForm) on top, Partizip row (I + II) below.
+  // Matches iOS Dictionary's single verb-info card.
   return (
-    <>
-      {hasPerfekt ? (
-        <SubCard title={pick(STR.perfekt, locale)}>
-          <div className="grid grid-cols-2 gap-2">
-            {v.auxiliary ? (
-              <Tile
-                label={pick(STR.auxiliary, locale)}
-                value={v.auxiliary}
-                valueColor={HILFSVERB_COLOR[v.auxiliary]}
-                outlined
-              />
-            ) : (
-              <div />
-            )}
-            {v.perfektForm ? (
-              <Tile
-                label={pick(STR.perfektForm, locale)}
-                value={v.perfektForm}
-              />
-            ) : (
-              <div />
-            )}
+    <SubCard title={pick(STR.verbDetails, locale)}>
+      <div className="flex flex-col gap-4">
+        {hasPerfekt ? (
+          <div className="flex flex-col gap-2">
+            <div
+              className="font-sans text-[11px] uppercase text-fg-faint"
+              style={{ letterSpacing: "0.4px" }}
+            >
+              {pick(STR.perfekt, locale)}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {v.auxiliary ? (
+                <Tile
+                  label={pick(STR.auxiliary, locale)}
+                  value={v.auxiliary}
+                  valueColor={HILFSVERB_COLOR[v.auxiliary]}
+                  outlined
+                />
+              ) : (
+                <div />
+              )}
+              {v.perfektForm ? (
+                <Tile
+                  label={pick(STR.perfektForm, locale)}
+                  value={v.perfektForm}
+                />
+              ) : (
+                <div />
+              )}
+            </div>
           </div>
-        </SubCard>
-      ) : null}
+        ) : null}
 
-      {hasPartizip ? (
-        <SubCard title="Partizip">
-          <div className="grid grid-cols-2 gap-2">
-            {v.partizip1 ? (
-              <Tile label="Partizip I" value={v.partizip1} />
-            ) : (
-              <div />
-            )}
-            {v.partizip2 ? (
-              <Tile label="Partizip II" value={v.partizip2} />
-            ) : (
-              <div />
-            )}
+        {hasPartizip ? (
+          <div className="flex flex-col gap-2">
+            <div
+              className="font-sans text-[11px] uppercase text-fg-faint"
+              style={{ letterSpacing: "0.4px" }}
+            >
+              {pick(STR.partizip, locale)}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {v.partizip1 ? (
+                <Tile label="Partizip I" value={v.partizip1} />
+              ) : (
+                <div />
+              )}
+              {v.partizip2 ? (
+                <Tile label="Partizip II" value={v.partizip2} />
+              ) : (
+                <div />
+              )}
+            </div>
           </div>
-        </SubCard>
-      ) : null}
-    </>
+        ) : null}
+      </div>
+    </SubCard>
   );
 }
 

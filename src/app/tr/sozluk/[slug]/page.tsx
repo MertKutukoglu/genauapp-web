@@ -110,12 +110,12 @@ export default async function SozlukWordPage({
 
           <div className="mt-6 flex flex-col gap-5">
             <WordCard entry={entry} locale="tr" />
+            <GrammarInfoDisclosure entry={entry} locale="tr" />
             <WordRelations
               relations={relations}
               locale="tr"
               hrefPrefix="/tr/sozluk"
             />
-            <GrammarInfoDisclosure entry={entry} locale="tr" />
           </div>
 
           <footer className="mt-10 font-sans text-[12px] text-fg-faint text-center leading-relaxed">

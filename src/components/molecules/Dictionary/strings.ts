@@ -144,6 +144,16 @@ export const STR = {
     tr: "Fiil özellikleri",
   } satisfies S,
 
+  verbDetails: {
+    en: "Verb details",
+    tr: "Fiil bilgileri",
+  } satisfies S,
+
+  partizip: {
+    en: "Partizip",
+    tr: "Partizip",
+  } satisfies S,
+
   grammarTags: {
     en: "Grammar tags",
     tr: "Gramer etiketleri",

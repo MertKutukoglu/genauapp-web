@@ -123,12 +123,12 @@ export default async function DictionaryWordPage({
 
           <div className="mt-6 flex flex-col gap-5">
             <WordCard entry={entry} locale="en" />
+            <GrammarInfoDisclosure entry={entry} locale="en" />
             <WordRelations
               relations={relations}
               locale="en"
               hrefPrefix="/dictionary"
             />
-            <GrammarInfoDisclosure entry={entry} locale="en" />
           </div>
 
           <footer className="mt-10 font-sans text-[12px] text-fg-faint text-center leading-relaxed">
