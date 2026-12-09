@@ -15,6 +15,7 @@ import {
   getTopEntries,
 } from "@/lib/dictionary/data";
 import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
+import { buildDictWordJsonLd } from "@/lib/seo/dictJsonLd";
 
 /**
  * ISR cache lifetime, 24 hours. See /dictionary/[slug]/page.tsx for
@@ -79,9 +80,17 @@ export default async function SozlukWordPage({
   if (!entry) notFound();
 
   const relations = await getRelations(entry.german, entry.type, "tr");
+  const jsonLd = buildDictWordJsonLd({ entry, locale: "tr", slug });
 
   return (
     <TranslationLangProvider initialValue="tr">
+      {/* Structured data: DefinedTerm + BreadcrumbList so Google
+          sees this as a dictionary entry inside a navigable set,
+          not a generic article. Shipped as a single @graph. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <DictWordViewTracker
         slug={entry.slug}
         type={entry.type}

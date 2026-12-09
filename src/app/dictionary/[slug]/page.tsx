@@ -15,6 +15,7 @@ import {
   getTopEntries,
 } from "@/lib/dictionary/data";
 import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
+import { buildDictWordJsonLd } from "@/lib/seo/dictJsonLd";
 
 /**
  * /dictionary/[slug], the English dictionary word page.
@@ -92,9 +93,17 @@ export default async function DictionaryWordPage({
   // Fetched in parallel so the extra Supabase round-trip does not
   // stack onto the entry fetch latency.
   const relations = await getRelations(entry.german, entry.type, "en");
+  const jsonLd = buildDictWordJsonLd({ entry, locale: "en", slug });
 
   return (
     <TranslationLangProvider initialValue="en">
+      {/* Structured data: DefinedTerm + BreadcrumbList so Google
+          sees this as a dictionary entry inside a navigable set,
+          not a generic article. Shipped as a single @graph. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <DictWordViewTracker
         slug={entry.slug}
         type={entry.type}
