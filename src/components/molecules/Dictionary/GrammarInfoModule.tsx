@@ -562,9 +562,52 @@ function ConjugationCard({
 
   if (pages.length === 0) return null;
   const current = pages[Math.min(active, pages.length - 1)];
+  const isImpersonal = !!v.impersonal;
+
+  // Impersonal verbs (regnen, schneien, …) only ever take an
+  // er/sie/es form in each tense, and in a real sentence they
+  // always appear with "es" ("es regnet", "es schneit"). Rewrite
+  // the pronoun column so the table reads the way the verb is
+  // actually used, and drop the "sie/Sie" plural row that the
+  // transformer sometimes leaves in on these verbs.
+  const projectRows = React.useCallback(
+    (rows: ConjugationRow[]): ConjugationRow[] => {
+      if (!isImpersonal) return rows;
+      return rows
+        .filter((r) => r.pronoun === "er/sie/es")
+        .map((r) => ({ pronoun: "es", form: r.form }));
+    },
+    [isImpersonal],
+  );
 
   return (
     <SubCard>
+      {isImpersonal ? (
+        <div
+          className="flex items-start gap-2 rounded-xl px-3 py-2"
+          style={{
+            background: "color-mix(in srgb, var(--fg) 5%, transparent)",
+            border: "1px solid var(--border)",
+          }}
+        >
+          <span
+            aria-hidden
+            className="inline-flex items-center justify-center shrink-0 mt-[1px] text-fg-muted"
+          >
+            <Icon name="info" className="w-4 h-4" />
+          </span>
+          <div className="font-sans text-[13px] leading-snug text-fg">
+            <span className="font-semibold">
+              {pick(STR.impersonalLabel, locale)}
+            </span>
+            <span className="text-fg-muted">
+              {" "}
+              · {pick(STR.impersonalHint, locale)}
+            </span>
+          </div>
+        </div>
+      ) : null}
+
       {/* Tense picker: horizontal pill row, scrolls when it does not
           fit. Keeps all 8+ tenses reachable without stacking the UI
           into a two-row tab bar on mobile. */}
@@ -620,7 +663,10 @@ function ConjugationCard({
 
       {/* Active tense content. */}
       {current.kind === "table" ? (
-        <ConjugationTable rows={current.rows} locale={locale} />
+        <ConjugationTable
+          rows={projectRows(current.rows)}
+          locale={locale}
+        />
       ) : (
         <ImperativeTable forms={current.forms} locale={locale} />
       )}

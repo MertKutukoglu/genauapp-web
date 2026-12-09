@@ -149,6 +149,16 @@ export const STR = {
     tr: "Imperativ",
   } satisfies S,
 
+  impersonalLabel: {
+    en: "Impersonal verb",
+    tr: "Kişiliksiz fiil",
+  } satisfies S,
+
+  impersonalHint: {
+    en: "Used only with es (es regnet, es schneit, …).",
+    tr: "Sadece es ile kullanılır (es regnet, es schneit, …).",
+  } satisfies S,
+
   auxiliary: {
     en: "Auxiliary",
     tr: "Yardımcı fiil",

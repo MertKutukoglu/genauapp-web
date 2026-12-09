@@ -140,7 +140,7 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
       <div className="flex flex-col items-center gap-3 py-6 sm:py-8">
         {isNoun ? (
           <h1
-            className="font-sans font-bold leading-[1.05] text-[36px] sm:text-[48px] text-center m-0"
+            className="font-sans font-bold leading-[1.05] text-[30px] sm:text-[40px] text-center m-0"
             style={{ color: heroColor }}
           >
             <span>{entry.noun!.article}</span>{" "}
@@ -148,7 +148,7 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
           </h1>
         ) : (
           <h1
-            className="font-sans font-bold leading-[1.05] text-[36px] sm:text-[48px] text-center text-fg m-0"
+            className="font-sans font-bold leading-[1.05] text-[30px] sm:text-[40px] text-center text-fg m-0"
           >
             {entry.german}
           </h1>
