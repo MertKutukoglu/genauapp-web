@@ -46,9 +46,11 @@ export function GrammarInfoDisclosure({
 }: GrammarInfoDisclosureProps) {
   const detailsRef = React.useRef<HTMLDetailsElement>(null);
 
-  // onToggle fires both on open and close. Only scroll on open,
-  // and only after the browser has laid the expanded body out so
-  // the scroll target is correct.
+  // onToggle fires on both open and close. Track open events only;
+  // no auto-scroll, because the anatomy ships expanded by default
+  // and scrolling into it would push the hero WordCard off screen
+  // on load (and behave surprisingly when the user toggles it
+  // open manually after closing).
   const handleToggle = React.useCallback(
     (e: React.SyntheticEvent<HTMLDetailsElement>) => {
       const el = e.currentTarget;
@@ -57,13 +59,6 @@ export function GrammarInfoDisclosure({
         slug: entry.slug,
         type: entry.type,
         locale,
-      });
-      requestAnimationFrame(() => {
-        if (!detailsRef.current) return;
-        detailsRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
       });
     },
     [entry.slug, entry.type, locale],
