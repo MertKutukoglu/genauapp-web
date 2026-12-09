@@ -177,11 +177,21 @@ function RelationRow({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-center gap-1.5">
+      {/* Row label badge: sunken background + border so it reads
+          as a section header instead of disappearing into the
+          surrounding card. Watch-out rows carry the warning icon
+          inside the same badge. */}
+      <div
+        className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md"
+        style={{
+          background: "var(--surface-sunk)",
+          border: "1px solid var(--border)",
+        }}
+      >
         {tone === "watch" ? <WarningTriangle /> : null}
         <div
-          className="font-sans text-[11px] uppercase text-fg-faint"
-          style={{ letterSpacing: "0.6px" }}
+          className="font-sans font-bold text-[11px] uppercase text-fg-muted"
+          style={{ letterSpacing: "0.5px" }}
         >
           {title}
         </div>
@@ -226,12 +236,19 @@ function RelationChip({
   return (
     <Link
       href={href}
-      className="inline-flex items-baseline gap-2 px-3.5 py-1.5 rounded-full no-underline transition-colors"
-      style={{
-        background: "var(--surface-card)",
-        border: "1px solid var(--border)",
-        color: "var(--fg)",
-      }}
+      className={clsx(
+        "inline-flex items-baseline gap-2 px-3.5 py-1.5 rounded-full no-underline transition-all",
+        "bg-[color:var(--surface-card)] text-fg",
+        "border border-[color:var(--border)]",
+        // Interactive affordances: shift the background to the sunk
+        // token and lift the border to fg-muted on hover so a reader
+        // sees the chips are real links, not static labels. Focus
+        // ring uses the accent token for keyboard navigation.
+        "hover:bg-[color:var(--surface-sunk)]",
+        "hover:border-[color:var(--fg-muted)]",
+        "hover:-translate-y-[1px]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface-card)]",
+      )}
     >
       <span className="font-sans font-semibold text-[15px] leading-none">
         {item.german}
