@@ -177,12 +177,12 @@ function RelationRow({
 
   return (
     <div className="flex flex-col gap-2.5">
-      {/* Row label badge: sunken background + border so it reads
-          as a section header instead of disappearing into the
-          surrounding card. Watch-out rows carry the warning icon
-          inside the same badge. */}
+      {/* Full-width header strip: sunken background + border so the
+          label reads as a proper section header, same treatment as
+          the weak-declension table's column header. Watch-out rows
+          carry the warning icon inside the strip. */}
       <div
-        className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md"
+        className="flex items-center gap-1.5 px-3 py-2 rounded-lg"
         style={{
           background: "var(--surface-sunk)",
           border: "1px solid var(--border)",
@@ -190,7 +190,7 @@ function RelationRow({
       >
         {tone === "watch" ? <WarningTriangle /> : null}
         <div
-          className="font-sans font-bold text-[11px] uppercase text-fg-muted"
+          className="font-sans font-bold text-[12px] uppercase text-fg-muted"
           style={{ letterSpacing: "0.5px" }}
         >
           {title}
