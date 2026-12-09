@@ -113,7 +113,7 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
             className="inline-flex items-center justify-center text-fg-faint hover:text-fg transition-colors"
             style={{ width: 28, height: 28 }}
           >
-            <Icon name="speaker" className="w-6 h-6" />
+            <Icon name="genau-voice-on" className="w-6 h-6" />
           </button>
           <button
             type="button"
@@ -123,7 +123,7 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
             className="inline-flex items-center justify-center text-fg-faint hover:text-fg transition-colors"
             style={{ width: 28, height: 28 }}
           >
-            <Icon name="bookmark-plus" className="w-6 h-6" />
+            <Icon name="genau-bookmark-add" className="w-6 h-6" />
           </button>
         </div>
         <div
@@ -177,6 +177,12 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
               border: `1px solid color-mix(in srgb, ${heroColor} 30%, transparent)`,
             }}
           >
+            <Icon
+              name="genau-hint"
+              className="w-4 h-4"
+              style={{ color: heroColor }}
+              aria-hidden
+            />
             <span
               className="font-sans font-semibold text-[11px] uppercase"
               style={{

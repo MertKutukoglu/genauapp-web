@@ -92,7 +92,12 @@ export function GrammarInfoDisclosure({
           border: "1px solid var(--border)",
         }}
       >
-        <span className="flex items-baseline gap-2">
+        <span className="flex items-center gap-2">
+          <Icon
+            name="genau-anatomy"
+            className="w-5 h-5 text-fg"
+            aria-hidden
+          />
           <span className="font-sans font-semibold text-[16px] text-fg">
             {pick(STR.grammarInfo, locale)}
           </span>
@@ -105,9 +110,9 @@ export function GrammarInfoDisclosure({
         </span>
         <span
           aria-hidden
-          className="inline-flex items-center justify-center text-fg-muted transition-transform duration-200 group-open:rotate-90"
+          className="inline-flex items-center justify-center text-fg-muted transition-transform duration-200 group-open:-rotate-180"
         >
-          <Icon name="chevron-right" className="w-5 h-5" />
+          <Icon name="genau-arrow-down" className="w-5 h-5" />
         </span>
       </summary>
 
