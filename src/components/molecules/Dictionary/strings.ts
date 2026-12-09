@@ -119,6 +119,36 @@ export const STR = {
     tr: "Perfekt",
   } satisfies S,
 
+  plusquamperfekt: {
+    en: "Plusquamperfekt",
+    tr: "Plusquamperfekt",
+  } satisfies S,
+
+  futur1: {
+    en: "Futur I",
+    tr: "Futur I",
+  } satisfies S,
+
+  konjunktiv1: {
+    en: "Konjunktiv I",
+    tr: "Konjunktiv I",
+  } satisfies S,
+
+  konjunktiv2: {
+    en: "Konjunktiv II",
+    tr: "Konjunktiv II",
+  } satisfies S,
+
+  konjunktiv2Wuerde: {
+    en: "Konjunktiv II (würde)",
+    tr: "Konjunktiv II (würde)",
+  } satisfies S,
+
+  imperativ: {
+    en: "Imperativ",
+    tr: "Imperativ",
+  } satisfies S,
+
   auxiliary: {
     en: "Auxiliary",
     tr: "Yardımcı fiil",

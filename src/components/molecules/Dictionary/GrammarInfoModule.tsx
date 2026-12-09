@@ -443,90 +443,166 @@ function ConjugationCard({
   locale: DictLocale;
 }) {
   const v = entry.verb!;
-  type Tense = "present" | "praeteritum";
-  const pages: Array<{
-    key: Tense;
-    title: string;
-    rows: ConjugationRow[];
-  }> = [];
-  if (v.present && v.present.length > 0) {
+
+  // One entry per tense the verb actually has, plus an Imperativ tab
+  // when present. Tense names stay in German because that is how
+  // every German-learning textbook, Duden and grammar app labels
+  // them; translating them to "simple past" or "geçmiş zaman" in
+  // a 12px pill would be both ambiguous and disorienting.
+  type TenseKind = "table" | "imperativ";
+  type TensePage =
+    | {
+        kind: "table";
+        key: string;
+        title: string;
+        rows: ConjugationRow[];
+      }
+    | {
+        kind: "imperativ";
+        key: "imperativ";
+        title: string;
+        forms: NonNullable<DictionaryEntry["verb"]>["imperativ"];
+      };
+
+  const pages: TensePage[] = [];
+  const pushTable = (
+    key: string,
+    title: { en: string; tr: string },
+    rows: ConjugationRow[] | undefined | null,
+  ) => {
+    if (rows && rows.length > 0) {
+      pages.push({ kind: "table", key, title: pick(title, locale), rows });
+    }
+  };
+
+  pushTable("present", STR.praesens, v.present);
+  pushTable("praeteritum", STR.praeteritum, v.praeteritum);
+  pushTable("perfekt", STR.perfekt, v.perfekt);
+  pushTable("plusquamperfekt", STR.plusquamperfekt, v.plusquamperfekt);
+  pushTable("futur1", STR.futur1, v.futur1);
+  pushTable("konjunktiv1", STR.konjunktiv1, v.konjunktiv1);
+  pushTable("konjunktiv2", STR.konjunktiv2, v.konjunktiv2);
+  pushTable("konjunktiv2Wuerde", STR.konjunktiv2Wuerde, v.konjunktiv2Wuerde);
+  if (v.imperativ && (v.imperativ.du || v.imperativ.ihr || v.imperativ.Sie)) {
     pages.push({
-      key: "present",
-      title: pick(STR.praesens, locale),
-      rows: v.present,
+      kind: "imperativ",
+      key: "imperativ",
+      title: pick(STR.imperativ, locale),
+      forms: v.imperativ,
     });
   }
-  if (v.praeteritum && v.praeteritum.length > 0) {
-    pages.push({
-      key: "praeteritum",
-      title: pick(STR.praeteritum, locale),
-      rows: v.praeteritum,
-    });
-  }
+
   const [active, setActive] = React.useState(0);
-  const trackRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    // Reset to first tense when the verb changes.
+    setActive(0);
+  }, [entry.slug]);
 
-  const goto = React.useCallback((i: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    track.scrollTo({ left: track.clientWidth * i, behavior: "smooth" });
-    setActive(i);
-  }, []);
-
-  const onScroll = React.useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const w = track.clientWidth;
-    if (!w) return;
-    const next = Math.round(track.scrollLeft / w);
-    setActive((prev) => (prev === next ? prev : next));
-  }, []);
+  if (pages.length === 0) return null;
+  const current = pages[Math.min(active, pages.length - 1)];
 
   return (
     <SubCard>
-      {/* Tab bar: tenses as segmented control. Also doubles as
-          page indicator for the swipe track below. */}
+      {/* Tense picker: horizontal pill row, scrolls when it does not
+          fit. Keeps all 8+ tenses reachable without stacking the UI
+          into a two-row tab bar on mobile. */}
       <div
-        className="inline-flex p-1 rounded-full self-start"
+        className="flex items-center gap-1 overflow-x-auto"
         style={{
-          background: "var(--surface-sunk)",
-          border: "1px solid var(--border)",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
         }}
       >
-        {pages.map((p, i) => (
-          <button
-            key={p.key}
-            type="button"
-            onClick={() => goto(i)}
-            aria-pressed={active === i}
-            className="inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
-            style={{
-              color: active === i ? "var(--surface-card)" : "var(--fg-muted)",
-              background: active === i ? "var(--fg)" : "transparent",
-            }}
-          >
-            {p.title}
-          </button>
-        ))}
+        {pages.map((p, i) => {
+          const selected = i === active;
+          return (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => setActive(i)}
+              aria-pressed={selected}
+              className="shrink-0 inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
+              style={{
+                color: selected
+                  ? "var(--surface-card)"
+                  : "var(--fg-muted)",
+                background: selected ? "var(--fg)" : "transparent",
+                border: selected
+                  ? "1px solid var(--fg)"
+                  : "1px solid var(--border)",
+              }}
+            >
+              {p.key === "present"
+                ? "Präsens"
+                : p.key === "praeteritum"
+                  ? "Präteritum"
+                  : p.key === "perfekt"
+                    ? "Perfekt"
+                    : p.key === "plusquamperfekt"
+                      ? "Plusquamperfekt"
+                      : p.key === "futur1"
+                        ? "Futur I"
+                        : p.key === "konjunktiv1"
+                          ? "Konjunktiv I"
+                          : p.key === "konjunktiv2"
+                            ? "Konjunktiv II"
+                            : p.key === "konjunktiv2Wuerde"
+                              ? "Konj. II (würde)"
+                              : p.key === "imperativ"
+                                ? "Imperativ"
+                                : p.title}
+            </button>
+          );
+        })}
       </div>
 
-      <div
-        ref={trackRef}
-        onScroll={onScroll}
-        className="dict-conjug-track overflow-x-auto snap-x snap-mandatory scroll-smooth"
-      >
-        <div className="flex">
-          {pages.map((p) => (
-            <div
-              key={p.key}
-              className="snap-start shrink-0 w-full"
-            >
-              <ConjugationTable rows={p.rows} locale={locale} />
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Active tense content. */}
+      {current.kind === "table" ? (
+        <ConjugationTable rows={current.rows} locale={locale} />
+      ) : (
+        <ImperativeTable forms={current.forms} locale={locale} />
+      )}
     </SubCard>
+  );
+}
+
+function ImperativeTable({
+  forms,
+  locale,
+}: {
+  forms: NonNullable<DictionaryEntry["verb"]>["imperativ"];
+  locale: DictLocale;
+}) {
+  if (!forms) return null;
+  const rows: Array<{ pronoun: string; form: string }> = [];
+  if (forms.du) rows.push({ pronoun: "du", form: forms.du });
+  if (forms.ihr) rows.push({ pronoun: "ihr", form: forms.ihr });
+  if (forms.Sie) rows.push({ pronoun: "Sie", form: forms.Sie });
+  if (rows.length === 0) return null;
+  return (
+    <div className="flex flex-col">
+      <div
+        className="grid grid-cols-[88px_1fr] py-2 border-b"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <HeadCell>{pick(STR.pronoun, locale)}</HeadCell>
+        <HeadCell>{pick(STR.form, locale)}</HeadCell>
+      </div>
+      {rows.map((r, i) => (
+        <div
+          key={r.pronoun}
+          className="grid grid-cols-[88px_1fr] py-2"
+          style={
+            i === rows.length - 1
+              ? undefined
+              : { borderBottom: "1px solid var(--border)" }
+          }
+        >
+          <BodyCell>{r.pronoun}</BodyCell>
+          <BodyCell>{r.form}</BodyCell>
+        </div>
+      ))}
+    </div>
   );
 }
 
