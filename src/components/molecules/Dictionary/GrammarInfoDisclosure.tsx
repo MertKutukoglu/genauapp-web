@@ -33,7 +33,7 @@ export interface GrammarInfoDisclosureProps {
 export function GrammarInfoDisclosure({
   entry,
   locale,
-  defaultOpen = false,
+  defaultOpen = true,
   className,
 }: GrammarInfoDisclosureProps) {
   const detailsRef = React.useRef<HTMLDetailsElement>(null);
