@@ -198,6 +198,12 @@ export const ICONS = {
     </>
   ),
   send: <path d="M22 2L2 11l9 2 2 9L22 2z" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-5M12 8h.01" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS;

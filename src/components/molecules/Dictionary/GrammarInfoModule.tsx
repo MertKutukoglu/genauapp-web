@@ -456,17 +456,33 @@ function AuxiliaryAltLine({
   const color = HILFSVERB_COLOR[aux.auxiliary];
   return (
     <div
-      className="font-sans text-[13px] leading-snug text-fg-muted"
-      style={{ marginTop: 4 }}
+      className="flex items-start gap-2 rounded-xl px-3 py-2 mt-2"
+      style={{
+        background: `color-mix(in srgb, ${color} 10%, transparent)`,
+        border: `1px solid color-mix(in srgb, ${color} 28%, transparent)`,
+      }}
     >
-      {pick(STR.alsoAuxiliary, locale)}{" "}
       <span
-        className="font-semibold"
+        aria-hidden
+        className="inline-flex items-center justify-center shrink-0 mt-[1px]"
         style={{ color }}
       >
-        {aux.auxiliary}
+        <Icon name="info" className="w-4 h-4" />
       </span>
-      {when ? <> : {when}</> : null}
+      <div className="font-sans text-[13px] leading-snug text-fg">
+        <span className="text-fg-muted">
+          {pick(STR.alsoAuxiliary, locale)}{" "}
+        </span>
+        <span className="font-bold" style={{ color }}>
+          {aux.auxiliary}
+        </span>
+        {when ? (
+          <span className="text-fg-muted">
+            {" "}
+            · {when}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }
