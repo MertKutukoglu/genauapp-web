@@ -85,13 +85,8 @@ export function GrammarInfoModule({
 
   // Tags render on the WordCard hero row now, not in this module.
 
-  const allSamples = [...entry.leveledExamples].sort((a, b) =>
-    a.level.localeCompare(b.level),
-  );
-  // The primary sample sits on the WordCard; the Samples sub-card
-  // shows every level the word has, including the primary, so the
-  // user can jump back to the one on the card.
-  const hasSamples = allSamples.length > 0;
+  // Samples now live entirely on the WordCard (level pill switcher
+  // in the hero). This module skips them.
   const hasPhrases =
     !!entry.collocations && entry.collocations.length > 0;
 
@@ -100,7 +95,6 @@ export function GrammarInfoModule({
     hasConjugation ||
     hasPerfekt ||
     hasComparison ||
-    hasSamples ||
     hasPhrases;
   if (!anything) return null;
 
@@ -138,8 +132,6 @@ export function GrammarInfoModule({
         </div>
       )}
 
-      <SummaryRow entry={entry} locale={locale} tLang={tLang} />
-
       {hasNounGrammar ? (
         <NounGrammarCard entry={entry} locale={locale} />
       ) : null}
@@ -158,14 +150,6 @@ export function GrammarInfoModule({
 
       {/* Grammar tags live on the WordCard hero row for every type
           now, so there is no standalone TagsOnlyCard section here. */}
-
-      {hasSamples ? (
-        <SamplesCard
-          samples={allSamples}
-          locale={locale}
-          tLang={tLang}
-        />
-      ) : null}
 
       {hasPhrases ? (
         <PhrasesCard
@@ -229,7 +213,7 @@ function SubCard({
 }
 
 /* ================================================================ *
- *  Flag card + Summary row                                          *
+ *  Flag card                                                        *
  * ================================================================ */
 
 function FlagCard({
@@ -263,79 +247,6 @@ function FlagCard({
   );
 }
 
-function SummaryRow({
-  entry,
-  locale,
-  tLang,
-}: {
-  entry: DictionaryEntry;
-  locale: DictLocale;
-  tLang: DictLocale;
-}) {
-  const isNoun = entry.type === "noun" && !!entry.noun;
-  const articleColor = isNoun
-    ? ARTICLE_COLOR[entry.noun!.article]
-    : undefined;
-  const squareColor = articleColor ?? "var(--accent)";
-  const translation =
-    tLang === "tr"
-      ? entry.translations.turkish ?? entry.translations.english
-      : entry.translations.english ?? entry.translations.turkish;
-  return (
-    <div
-      className="flex items-center gap-3 rounded-xl p-3"
-      style={{
-        background: "var(--surface-sunk)",
-        border: "1px solid var(--border)",
-      }}
-    >
-      <span
-        className="inline-flex items-center justify-center shrink-0 rounded-lg"
-        style={{
-          width: 44,
-          height: 44,
-          background: `color-mix(in srgb, ${squareColor} 14%, transparent)`,
-          border: `1px solid color-mix(in srgb, ${squareColor} 25%, transparent)`,
-        }}
-      >
-        {isNoun ? (
-          <span
-            className="font-sans font-bold text-[16px]"
-            style={{ color: squareColor }}
-          >
-            {entry.noun!.article}
-          </span>
-        ) : (
-          <Icon
-            name={entry.type === "verb" ? "sparkle" : "book"}
-            className="w-5 h-5"
-            style={{ color: squareColor }}
-          />
-        )}
-      </span>
-      <span className="flex flex-col min-w-0 flex-1">
-        <span className="font-sans font-bold text-[18px] text-fg truncate">
-          {entry.german}
-        </span>
-        {translation ? (
-          <span className="font-sans text-[13px] text-fg-muted truncate">
-            {translation}
-          </span>
-        ) : null}
-      </span>
-      <span
-        className="inline-flex items-center justify-center shrink-0 px-2.5 py-1 rounded-full font-sans font-semibold text-[10px] uppercase"
-        style={{
-          color: squareColor,
-          background: `color-mix(in srgb, ${squareColor} 12%, transparent)`,
-          letterSpacing: "0.5px",
-        }}
-      >
-        {pick(TYPE_LABEL[entry.type], locale)}
-      </span>
-    </div>
-  );
-}
 
 /* ================================================================ *
  *  Noun grammar card                                                *
@@ -630,79 +541,7 @@ function AdjectiveCard({
 }
 
 /* ================================================================ *
- *  Samples card (level tabs, one sentence at a time)                *
- * ================================================================ */
-
-function SamplesCard({
-  samples,
-  locale,
-  tLang,
-}: {
-  samples: LeveledExample[];
-  locale: DictLocale;
-  tLang: DictLocale;
-}) {
-  const levels = Array.from(
-    new Set(samples.map((s) => s.level)),
-  ).sort();
-  const [activeLevel, setActiveLevel] = React.useState<string>(levels[0]);
-  const active = samples.find((s) => s.level === activeLevel) ?? samples[0];
-  const gloss =
-    tLang === "tr" ? active.tr ?? active.en : active.en ?? active.tr;
-
-  return (
-    <SubCard
-      title={pick(STR.sampleSentence, locale)}
-      action={
-        <div className="flex items-center gap-1">
-          {levels.map((lvl) => {
-            const isActive = lvl === activeLevel;
-            return (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => setActiveLevel(lvl)}
-                aria-pressed={isActive}
-                className="inline-flex items-center justify-center rounded-full font-sans font-bold text-[10px] transition-colors"
-                style={{
-                  width: 28,
-                  height: 22,
-                  color: isActive
-                    ? "var(--surface-card)"
-                    : "var(--fg-muted)",
-                  background: isActive ? "var(--fg)" : "var(--surface-sunk)",
-                  border: isActive
-                    ? "1px solid var(--fg)"
-                    : "1px solid var(--border)",
-                  letterSpacing: "0.3px",
-                }}
-              >
-                {lvl}
-              </button>
-            );
-          })}
-        </div>
-      }
-    >
-      <div
-        className="rounded-xl p-3"
-        style={{ background: "var(--surface-sunk)" }}
-      >
-        <p className="font-sans font-semibold text-[15px] text-fg m-0 leading-snug">
-          {active.de}
-        </p>
-        {gloss ? (
-          <p className="font-sans text-[13px] text-fg-muted mt-1 m-0 leading-snug">
-            {gloss}
-          </p>
-        ) : null}
-      </div>
-    </SubCard>
-  );
-}
-
-/* ================================================================ *
- *  Phrases card (collocations, bigger font)                         *
+ *  Common phrases card                                              *
  * ================================================================ */
 
 function PhrasesCard({

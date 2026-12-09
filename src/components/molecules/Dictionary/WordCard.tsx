@@ -54,11 +54,26 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
       ? entry.rule?.turkish ?? entry.rule?.english
       : entry.rule?.english ?? entry.rule?.turkish;
 
-  // Primary leveled example for the card (lowest level first so a
-  // new learner lands on the easiest one).
-  const primaryExample = [...entry.leveledExamples].sort((a, b) =>
-    a.level.localeCompare(b.level),
-  )[0];
+  // All leveled examples, lowest level first so a new learner
+  // lands on the easiest one. The in-card level switcher lets them
+  // jump to A2, B1, ... without leaving the hero.
+  const sortedSamples = React.useMemo(
+    () =>
+      [...entry.leveledExamples].sort((a, b) =>
+        a.level.localeCompare(b.level),
+      ),
+    [entry.leveledExamples],
+  );
+  const [activeLevel, setActiveLevel] = React.useState<string | null>(
+    sortedSamples[0]?.level ?? null,
+  );
+  // Reset when the user navigates to another entry: the previous
+  // level key may not exist on the new word.
+  React.useEffect(() => {
+    setActiveLevel(sortedSamples[0]?.level ?? null);
+  }, [sortedSamples]);
+  const activeSample =
+    sortedSamples.find((s) => s.level === activeLevel) ?? sortedSamples[0];
 
   // Verb's grammar tag on the main card (iOS pattern: Regular /
   // Separable / Irregular shows prominently next to the headword).
@@ -178,29 +193,69 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
         ) : null}
       </div>
 
-      {/* Sample sentence block. The example translation follows
+      {/* Sample sentence block. Header eyebrow on the left, level
+          pill switcher on the right. The example translation follows
           the user's chosen translation language (the toggle), not
           the UI locale, so a Turkish visitor on /dictionary sees
           the TR gloss under the German sentence. */}
-      {primaryExample ? (
+      {activeSample ? (
         <div
           className="rounded-2xl p-4"
           style={{ background: "var(--surface-sunk)" }}
         >
-          <div
-            className="font-sans text-[12px] uppercase text-fg-faint mb-2"
-            style={{ letterSpacing: "0.4px" }}
-          >
-            {pick(STR.sampleSentence, locale)} · {primaryExample.level}
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <div
+              className="font-sans text-[12px] uppercase text-fg-faint"
+              style={{ letterSpacing: "0.4px" }}
+            >
+              {pick(STR.sampleSentence, locale)}
+            </div>
+            {sortedSamples.length > 1 ? (
+              <div
+                role="tablist"
+                aria-label={pick(STR.sampleSentence, locale)}
+                className="flex items-center gap-1"
+              >
+                {sortedSamples.map((s) => {
+                  const selected = s.level === activeSample.level;
+                  return (
+                    <button
+                      key={s.level}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveLevel(s.level)}
+                      className={clsx(
+                        "font-sans font-semibold text-[11px] px-2 py-0.5 rounded-full transition-colors",
+                        selected
+                          ? "text-white"
+                          : "text-fg-muted hover:text-fg",
+                      )}
+                      style={{
+                        letterSpacing: "0.4px",
+                        background: selected
+                          ? "var(--accent)"
+                          : "transparent",
+                        border: selected
+                          ? "1px solid var(--accent)"
+                          : "1px solid var(--border)",
+                      }}
+                    >
+                      {s.level}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
           <p className="font-sans font-semibold text-[16px] text-fg m-0 leading-snug">
-            {primaryExample.de}
+            {activeSample.de}
           </p>
           {(() => {
             const exGloss =
               tLang === "tr"
-                ? primaryExample.tr ?? primaryExample.en
-                : primaryExample.en ?? primaryExample.tr;
+                ? activeSample.tr ?? activeSample.en
+                : activeSample.en ?? activeSample.tr;
             return exGloss ? (
               <p className="font-sans text-[14px] text-fg-muted mt-1 m-0 leading-snug">
                 {exGloss}
