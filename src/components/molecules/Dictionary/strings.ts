@@ -159,6 +159,31 @@ export const STR = {
     tr: "Sadece es ile kullanılır (es regnet, es schneit, …).",
   } satisfies S,
 
+  variantStandard: {
+    en: "Standard",
+    tr: "Standart",
+  } satisfies S,
+
+  variantAlt: {
+    en: "Alternate",
+    tr: "Alternatif",
+  } satisfies S,
+
+  variantErsatzinfinitiv: {
+    en: "Ersatzinfinitiv",
+    tr: "Ersatzinfinitiv",
+  } satisfies S,
+
+  variantAltHint: {
+    en: "Transitive use (with a direct object).",
+    tr: "Nesne aldığında (geçişli kullanım).",
+  } satisfies S,
+
+  variantErsatzHint: {
+    en: "With another verb in the infinitive (ich habe gehen dürfen).",
+    tr: "Başka bir mastar fiille birlikte (ich habe gehen dürfen).",
+  } satisfies S,
+
   auxiliary: {
     en: "Auxiliary",
     tr: "Yardımcı fiil",

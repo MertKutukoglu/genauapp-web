@@ -564,6 +564,60 @@ function ConjugationCard({
   const current = pages[Math.min(active, pages.length - 1)];
   const isImpersonal = !!v.impersonal;
 
+  // Variant picker: Perfekt and Plusquamperfekt can carry an
+  // alternate form. For dual-aux verbs (fahren, stehen, …) the
+  // DB stores perfekt_alt / plusquamperfekt_alt with the other
+  // auxiliary. For modal verbs (dürfen, können, …) it stores
+  // perfekt_ersatzinfinitiv / plusquamperfekt_ersatzinfinitiv
+  // with the "hat … dürfen" Ersatzinfinitiv construction. Only
+  // one of the two is present at a time per verb.
+  type VariantMode = "standard" | "alt" | "ersatz";
+  const [variant, setVariant] = React.useState<VariantMode>("standard");
+  React.useEffect(() => {
+    setVariant("standard");
+  }, [entry.slug, current.key]);
+
+  let altRows: ConjugationRow[] | undefined;
+  let altKind: "alt" | "ersatz" | null = null;
+  if (current.kind === "table") {
+    if (current.key === "perfekt") {
+      if (v.perfektAlt && v.perfektAlt.length > 0) {
+        altRows = v.perfektAlt;
+        altKind = "alt";
+      } else if (
+        v.perfektErsatzinfinitiv &&
+        v.perfektErsatzinfinitiv.length > 0
+      ) {
+        altRows = v.perfektErsatzinfinitiv;
+        altKind = "ersatz";
+      }
+    } else if (current.key === "plusquamperfekt") {
+      if (v.plusquamperfektAlt && v.plusquamperfektAlt.length > 0) {
+        altRows = v.plusquamperfektAlt;
+        altKind = "alt";
+      } else if (
+        v.plusquamperfektErsatzinfinitiv &&
+        v.plusquamperfektErsatzinfinitiv.length > 0
+      ) {
+        altRows = v.plusquamperfektErsatzinfinitiv;
+        altKind = "ersatz";
+      }
+    }
+  }
+  const showingAlt =
+    altKind !== null && altRows !== undefined && variant !== "standard";
+  const activeRows: ConjugationRow[] | null =
+    current.kind === "table"
+      ? showingAlt
+        ? altRows!
+        : current.rows
+      : null;
+  const variantHint = showingAlt
+    ? altKind === "alt"
+      ? pick(STR.variantAltHint, locale)
+      : pick(STR.variantErsatzHint, locale)
+    : null;
+
   // Impersonal verbs (regnen, schneien, …) only ever take an
   // er/sie/es form in each tense, and in a real sentence they
   // always appear with "es" ("es regnet", "es schneit"). Rewrite
@@ -661,15 +715,69 @@ function ConjugationCard({
         })}
       </div>
 
+      {/* Variant switcher: only on Perfekt / Plusquamperfekt tabs
+          and only when the DB carries a second form for this verb. */}
+      {altKind && altRows && activeRows ? (
+        <div className="flex flex-col gap-1.5">
+          <div
+            className="inline-flex p-1 rounded-full self-start"
+            style={{
+              background: "var(--surface-sunk)",
+              border: "1px solid var(--border)",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setVariant("standard")}
+              aria-pressed={!showingAlt}
+              className="inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
+              style={{
+                color: !showingAlt
+                  ? "var(--surface-card)"
+                  : "var(--fg-muted)",
+                background: !showingAlt ? "var(--fg)" : "transparent",
+              }}
+            >
+              {pick(STR.variantStandard, locale)}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setVariant(altKind === "alt" ? "alt" : "ersatz")
+              }
+              aria-pressed={showingAlt}
+              className="inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
+              style={{
+                color: showingAlt
+                  ? "var(--surface-card)"
+                  : "var(--fg-muted)",
+                background: showingAlt ? "var(--fg)" : "transparent",
+              }}
+            >
+              {altKind === "alt"
+                ? pick(STR.variantAlt, locale)
+                : pick(STR.variantErsatzinfinitiv, locale)}
+            </button>
+          </div>
+          {variantHint ? (
+            <div
+              className="font-sans text-[12px] text-fg-muted leading-snug"
+            >
+              {variantHint}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Active tense content. */}
-      {current.kind === "table" ? (
+      {current.kind === "table" && activeRows ? (
         <ConjugationTable
-          rows={projectRows(current.rows)}
+          rows={projectRows(activeRows)}
           locale={locale}
         />
-      ) : (
+      ) : current.kind === "imperativ" ? (
         <ImperativeTable forms={current.forms} locale={locale} />
-      )}
+      ) : null}
     </SubCard>
   );
 }
