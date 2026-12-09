@@ -21,6 +21,7 @@ export {
 } from "./TranslationLangContext";
 export { TranslationLangToggle } from "./TranslationLangToggle";
 export { DictWordViewTracker } from "./DictWordViewTracker";
+export { WordRelations } from "./WordRelations";
 export type {
   DictionaryEntry,
   DictLocale,
@@ -36,4 +37,7 @@ export type {
   NounDetails,
   VerbDetails,
   AdjectiveDetails,
+  RelationKind,
+  RelationDirection,
+  WordRelation,
 } from "./types";

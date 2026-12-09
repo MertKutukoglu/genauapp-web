@@ -8,8 +8,13 @@ import {
   TranslationLangProvider,
   TranslationLangToggle,
   DictWordViewTracker,
+  WordRelations,
 } from "@/components/molecules/Dictionary";
-import { getEntryBySlug, getTopEntries } from "@/lib/dictionary/data";
+import {
+  getEntryBySlug,
+  getRelations,
+  getTopEntries,
+} from "@/lib/dictionary/data";
 import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 
 /**
@@ -74,6 +79,8 @@ export default async function SozlukWordPage({
   const entry = await getEntryBySlug(slug);
   if (!entry) notFound();
 
+  const relations = await getRelations(entry.german, entry.type, "tr");
+
   return (
     <TranslationLangProvider initialValue="tr">
       <DictWordViewTracker
@@ -103,6 +110,11 @@ export default async function SozlukWordPage({
 
           <div className="mt-6 flex flex-col gap-5">
             <WordCard entry={entry} locale="tr" />
+            <WordRelations
+              relations={relations}
+              locale="tr"
+              hrefPrefix="/tr/sozluk"
+            />
             <GrammarInfoDisclosure entry={entry} locale="tr" />
           </div>
 

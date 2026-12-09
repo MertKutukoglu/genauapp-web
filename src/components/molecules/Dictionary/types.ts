@@ -171,3 +171,48 @@ export interface DictionaryEntry {
 
 /** UI language the dictionary renders in. */
 export type DictLocale = "en" | "tr";
+
+/**
+ * Word relation types as emitted by the public.dict_relations RPC.
+ * Grouping into the 6 UI rows is handled in the component, not here.
+ * See GenauApp_Word_Relations_Schema.md §2 for the full catalogue.
+ */
+export type RelationKind =
+  | "synonym"
+  | "regional"
+  | "antonym"
+  | "family"
+  | "confusable"
+  | "false_friend"
+  | "homophone"
+  | "homonym"
+  | "gender_pair"
+  | "abbreviation"
+  | "compound_part";
+
+/** Direction for the directional relation types. Null for symmetric
+ *  relations (synonym, antonym, family, confusable, homophone,
+ *  homonym). */
+export type RelationDirection = "forward" | "backward" | null;
+
+/** One row as returned by public.dict_relations. The RPC already
+ *  sorts in UI order, so the component renders in the array order. */
+export interface WordRelation {
+  relation: RelationKind;
+  direction: RelationDirection;
+  german: string;
+  type: WordType;
+  slug: string;
+  level: CefrLevel;
+  translation: {
+    english?: string;
+    turkish?: string;
+  };
+  /** Per-locale note. Shown in the user's UI language, if present. */
+  note?: {
+    en?: string;
+    tr?: string;
+  };
+  /** Order inside `compound_part`; null for every other relation. */
+  position: number | null;
+}

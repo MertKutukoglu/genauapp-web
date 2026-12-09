@@ -8,8 +8,13 @@ import {
   TranslationLangProvider,
   TranslationLangToggle,
   DictWordViewTracker,
+  WordRelations,
 } from "@/components/molecules/Dictionary";
-import { getEntryBySlug, getTopEntries } from "@/lib/dictionary/data";
+import {
+  getEntryBySlug,
+  getRelations,
+  getTopEntries,
+} from "@/lib/dictionary/data";
 import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 
 /**
@@ -85,6 +90,10 @@ export default async function DictionaryWordPage({
   const entry = await getEntryBySlug(slug);
   if (!entry) notFound();
 
+  // Fetched in parallel so the extra Supabase round-trip does not
+  // stack onto the entry fetch latency.
+  const relations = await getRelations(entry.german, entry.type, "en");
+
   return (
     <TranslationLangProvider initialValue="en">
       <DictWordViewTracker
@@ -114,6 +123,11 @@ export default async function DictionaryWordPage({
 
           <div className="mt-6 flex flex-col gap-5">
             <WordCard entry={entry} locale="en" />
+            <WordRelations
+              relations={relations}
+              locale="en"
+              hrefPrefix="/dictionary"
+            />
             <GrammarInfoDisclosure entry={entry} locale="en" />
           </div>
 

@@ -3,10 +3,15 @@ import type {
   ArticleColor,
   AuxiliaryAlt,
   CaseRow,
+  CefrLevel,
   ConjugationRow,
+  DictLocale,
   DictionaryEntry,
   GrammarTag,
   ImperativeForms,
+  RelationDirection,
+  RelationKind,
+  WordRelation,
   WordType,
 } from "@/components/molecules/Dictionary/types";
 
@@ -272,6 +277,98 @@ export async function getWordOfTheDay(): Promise<DictionaryEntry | null> {
   }
   const pickedSlug = (slugRows[Math.abs(hash) % slugRows.length] as { slug: string }).slug;
   return getEntryBySlug(pickedSlug);
+}
+
+/* ================================================================ *
+ *  Word relations (public.dict_relations RPC)                       *
+ * ================================================================ */
+
+/** Raw shape the RPC returns. */
+interface DictRelationRow {
+  relation: string;
+  direction: string | null;
+  german: string;
+  type: string;
+  slug: string;
+  level: string;
+  translation: { english?: string; turkish?: string } | null;
+  note: { en?: string; tr?: string } | null;
+  position: number | null;
+}
+
+/**
+ * Related words for a dictionary entry, as the RPC emits them (already
+ * sorted into UI row order). Returns [] on any error so the section
+ * disappears silently rather than breaking the page.
+ *
+ * Why SSR and not client-side: Google needs the chips in the initial
+ * HTML to count them as internal links. Chips rendered after hydration
+ * wouldn't contribute to the page's authority graph.
+ *
+ * `uiLang` filters the false_friend rows down to the traps relevant
+ * to that language's speakers. The DB is cheap for this (bounded at
+ * 50 rows), so we call it once per page SSR without caching here; the
+ * surrounding ISR cache (24h) already fronts it.
+ */
+export async function getRelations(
+  german: string,
+  type: string,
+  uiLang: DictLocale,
+): Promise<WordRelation[]> {
+  const supabase = makeClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("dict_relations", {
+    p_german: german,
+    p_type: type,
+    p_lang: uiLang,
+  });
+  if (error || !data) return [];
+  const rows = data as DictRelationRow[];
+  const out: WordRelation[] = [];
+  for (const r of rows) {
+    const rel = r.relation as RelationKind;
+    if (!isKnownRelation(rel)) continue;
+    out.push({
+      relation: rel,
+      direction: (r.direction === "forward" || r.direction === "backward"
+        ? r.direction
+        : null) as RelationDirection,
+      german: r.german,
+      type: mapType(r.type),
+      slug: r.slug,
+      level: r.level as CefrLevel,
+      translation: {
+        english: r.translation?.english,
+        turkish: r.translation?.turkish,
+      },
+      note: r.note
+        ? {
+            en: typeof r.note.en === "string" ? r.note.en : undefined,
+            tr: typeof r.note.tr === "string" ? r.note.tr : undefined,
+          }
+        : undefined,
+      position: typeof r.position === "number" ? r.position : null,
+    });
+  }
+  return out;
+}
+
+const KNOWN_RELATIONS: ReadonlySet<string> = new Set([
+  "synonym",
+  "regional",
+  "antonym",
+  "family",
+  "confusable",
+  "false_friend",
+  "homophone",
+  "homonym",
+  "gender_pair",
+  "abbreviation",
+  "compound_part",
+]);
+
+function isKnownRelation(rel: string): rel is RelationKind {
+  return KNOWN_RELATIONS.has(rel);
 }
 
 /* ================================================================ *
