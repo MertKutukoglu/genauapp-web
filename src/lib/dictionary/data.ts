@@ -1,10 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import type {
   ArticleColor,
+  AuxiliaryAlt,
   CaseRow,
   ConjugationRow,
   DictionaryEntry,
   GrammarTag,
+  ImperativeForms,
   WordType,
 } from "@/components/molecules/Dictionary/types";
 
@@ -313,16 +315,59 @@ function transformRow(row: DictEntryRow): DictionaryEntry {
     }
   } else if (row.type === "verb") {
     const conj = (d["conjugation"] as Record<string, unknown> | undefined) ?? {};
+    const present = mapConjugation(conj["present"]);
+    // Impersonal verbs (regnen, geschehen, passieren) carry only
+    // er/sie/es forms in every tense. Detect from the present shape
+    // so the UI can collapse the grid instead of rendering five "—"
+    // placeholders beside the single real cell.
+    const impersonal =
+      !!present && present.length === 1 && present[0].pronoun === "er/sie/es";
+    const konjunktiv2Wuerde = mapNullableConjugation(conj["konjunktiv2_wuerde"]);
+    const imperativ = mapImperativ(conj["imperativ"]);
+    const konjunktiv2PreferredRaw = d["konjunktiv2_preferred"];
+    const konjunktiv2Preferred =
+      konjunktiv2PreferredRaw === "synthetic" ||
+      konjunktiv2PreferredRaw === "wuerde"
+        ? (konjunktiv2PreferredRaw as "synthetic" | "wuerde")
+        : undefined;
     entry.verb = {
       auxiliary:
         d["auxiliary"] === "haben" || d["auxiliary"] === "sein"
           ? (d["auxiliary"] as "haben" | "sein")
           : undefined,
       perfektForm: (d["perfekt_form"] as string | undefined) ?? undefined,
-      present: mapConjugation(conj["present"]),
-      praeteritum: mapConjugation(conj["praeteritum"]),
       separablePrefix:
         (d["separable_prefix"] as string | undefined) ?? undefined,
+      partizip1: (d["partizip1"] as string | undefined) ?? undefined,
+      partizip2: (d["partizip2"] as string | undefined) ?? undefined,
+      konjunktiv2Preferred,
+      auxiliaryAlt: mapAuxiliaryAlt(d["auxiliary_alt"]),
+      impersonal: impersonal || undefined,
+      // Six-person tense tables. Each one is undefined when the DB
+      // does not carry it, which the UI uses as a hide signal.
+      present,
+      praeteritum: mapConjugation(conj["praeteritum"]),
+      perfekt: mapConjugation(conj["perfekt"]),
+      plusquamperfekt: mapConjugation(conj["plusquamperfekt"]),
+      futur1: mapConjugation(conj["futur1"]),
+      konjunktiv1: mapConjugation(conj["konjunktiv1"]),
+      konjunktiv2: mapConjugation(conj["konjunktiv2"]),
+      // konjunktiv2_wuerde is nullable in the DB (null for haben,
+      // sein, werden, modal verbs), and the UI distinguishes "null,
+      // verb does not take würde-form" from "undefined, data absent".
+      konjunktiv2Wuerde,
+      imperativ,
+      // Verbs with a second auxiliary (fahren haben with a direct
+      // object) ship these parallel tables alongside the primary ones.
+      perfektAlt: mapConjugation(conj["perfekt_alt"]),
+      plusquamperfektAlt: mapConjugation(conj["plusquamperfekt_alt"]),
+      // Modal verbs carry an Ersatzinfinitiv table ("habe … können")
+      // for Perfekt and Plusquamperfekt, rendered as a hint under
+      // the main table.
+      perfektErsatzinfinitiv: mapConjugation(conj["perfekt_ersatzinfinitiv"]),
+      plusquamperfektErsatzinfinitiv: mapConjugation(
+        conj["plusquamperfekt_ersatzinfinitiv"],
+      ),
     };
   } else if (row.type === "adjective") {
     entry.adjective = {
@@ -431,6 +476,55 @@ function mapConjugation(raw: unknown): ConjugationRow[] | undefined {
     rows.push({ pronoun: p, form });
   }
   return rows.length > 0 ? rows : undefined;
+}
+
+/**
+ * Like mapConjugation, but preserves the DB distinction between
+ * `null` (verb does not take this form at all, e.g. haben has no
+ * würde-form) and `undefined` (data absent). The UI uses `null` to
+ * hide the sub-toggle entirely vs. undefined to fall back to the
+ * synthetic variant only.
+ */
+function mapNullableConjugation(
+  raw: unknown,
+): ConjugationRow[] | null | undefined {
+  if (raw === null) return null;
+  return mapConjugation(raw);
+}
+
+/**
+ * Imperativ carries only du/ihr/Sie and may be `null` for modal
+ * verbs (which have no imperative). Preserve the DB null here too.
+ */
+function mapImperativ(raw: unknown): ImperativeForms | null | undefined {
+  if (raw === null) return null;
+  if (!raw || typeof raw !== "object") return undefined;
+  const c = raw as Record<string, unknown>;
+  const out: ImperativeForms = {};
+  if (typeof c.du === "string" && c.du.length > 0) out.du = c.du;
+  if (typeof c.ihr === "string" && c.ihr.length > 0) out.ihr = c.ihr;
+  if (typeof c.Sie === "string" && c.Sie.length > 0) out.Sie = c.Sie;
+  if (!out.du && !out.ihr && !out.Sie) return undefined;
+  return out;
+}
+
+/**
+ * `details.auxiliary_alt` describes verbs that take a second
+ * auxiliary under certain conditions (fahren: haben with a direct
+ * object). DB stores snake_case when_de / when_en / when_tr; the
+ * UI type uses camelCase. Translate at the boundary.
+ */
+function mapAuxiliaryAlt(raw: unknown): AuxiliaryAlt | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const aux = r.auxiliary;
+  if (aux !== "haben" && aux !== "sein") return undefined;
+  return {
+    auxiliary: aux,
+    whenDe: typeof r.when_de === "string" ? r.when_de : undefined,
+    whenEn: typeof r.when_en === "string" ? r.when_en : undefined,
+    whenTr: typeof r.when_tr === "string" ? r.when_tr : undefined,
+  };
 }
 
 /* ================================================================ *
