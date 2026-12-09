@@ -127,37 +127,26 @@ export function WordRelations({
   // Order compound parts by position for the "Hand + Schuh" render.
   compoundParts.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
-  const rows: Array<{ title: string; items: WordRelation[]; tone?: "watch" }> = [
-    { title: pick(TITLES.synonyms, locale), items: synonyms },
-    { title: pick(TITLES.antonyms, locale), items: antonyms },
-    { title: pick(TITLES.family, locale), items: family },
-    { title: pick(TITLES.watch, locale), items: watch, tone: "watch" },
-    { title: pick(TITLES.homonym, locale), items: homonym },
-    {
-      title: pick(TITLES.gender_female, locale),
-      items: genderFemale,
-    },
-    {
-      title: pick(TITLES.gender_male, locale),
-      items: genderMale,
-    },
-    {
-      title: pick(TITLES.abbreviation_long, locale),
-      items: abbrevLong,
-    },
-    {
-      title: pick(TITLES.abbreviation_short, locale),
-      items: abbrevShort,
-    },
-    {
-      title: pick(TITLES.compound_parts, locale),
-      items: compoundParts,
-    },
-    {
-      title: pick(TITLES.compound_used_in, locale),
-      items: compoundUsedIn,
-    },
-  ].filter((r) => r.items.length > 0);
+  type RelationRowSpec = {
+    title: string;
+    items: WordRelation[];
+    tone?: "watch";
+  };
+  const rows: RelationRowSpec[] = (
+    [
+      { title: pick(TITLES.synonyms, locale), items: synonyms },
+      { title: pick(TITLES.antonyms, locale), items: antonyms },
+      { title: pick(TITLES.family, locale), items: family },
+      { title: pick(TITLES.watch, locale), items: watch, tone: "watch" as const },
+      { title: pick(TITLES.homonym, locale), items: homonym },
+      { title: pick(TITLES.gender_female, locale), items: genderFemale },
+      { title: pick(TITLES.gender_male, locale), items: genderMale },
+      { title: pick(TITLES.abbreviation_long, locale), items: abbrevLong },
+      { title: pick(TITLES.abbreviation_short, locale), items: abbrevShort },
+      { title: pick(TITLES.compound_parts, locale), items: compoundParts },
+      { title: pick(TITLES.compound_used_in, locale), items: compoundUsedIn },
+    ] as RelationRowSpec[]
+  ).filter((r) => r.items.length > 0);
 
   if (rows.length === 0) return null;
 
