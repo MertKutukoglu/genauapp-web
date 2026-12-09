@@ -717,39 +717,49 @@ function AdjectiveDeclensionCard({
     { key: "dat", label: "Dativ" },
     { key: "gen", label: "Genitiv" },
   ];
+
+  // Reusable column template. Case column wider than cell columns
+  // so "Belirtme" / "Akkusativ" never truncate.
+  const colTpl = "grid grid-cols-[110px_1fr_1fr_1fr_1fr] gap-3";
+
   return (
     <SubCard title={pick(STR.weakDeclension, locale)}>
-      <div
-        className="font-sans text-[12px] text-fg-muted leading-snug"
-        style={{ marginTop: -4 }}
-      >
+      <div className="font-sans text-[13px] text-fg-muted leading-snug">
         {pick(STR.weakDeclensionHint, locale)}
       </div>
 
       <div className="overflow-x-auto">
-        <div className="min-w-[440px]">
-          {/* Header: case column + 4 gender columns */}
+        <div
+          className="min-w-[520px] rounded-xl overflow-hidden"
+          style={{ border: "1px solid var(--border)" }}
+        >
+          {/* Header row: gender columns tinted with article colour
+              tokens so the masculine / feminine / neuter columns
+              read at a glance. Case label column is a neutral
+              placeholder cell. */}
           <div
-            className="grid grid-cols-[72px_1fr_1fr_1fr_1fr] gap-2 py-2 border-b"
-            style={{ borderColor: "var(--border)" }}
+            className={clsx(
+              colTpl,
+              "px-3 py-3 font-sans font-bold text-[13px] uppercase",
+            )}
+            style={{
+              background: "var(--surface-sunk)",
+              letterSpacing: "0.4px",
+            }}
           >
-            <HeadCell>&nbsp;</HeadCell>
-            <HeadCell>
-              <span style={{ color: "var(--article-der)" }}>
-                {pick(STR.gMasc, locale)}
-              </span>
-            </HeadCell>
-            <HeadCell>
-              <span style={{ color: "var(--article-die)" }}>
-                {pick(STR.gFem, locale)}
-              </span>
-            </HeadCell>
-            <HeadCell>
-              <span style={{ color: "var(--article-das)" }}>
-                {pick(STR.gNeut, locale)}
-              </span>
-            </HeadCell>
-            <HeadCell>{pick(STR.gPl, locale)}</HeadCell>
+            <span />
+            <span style={{ color: "var(--article-der)" }}>
+              {pick(STR.gMasc, locale)}
+            </span>
+            <span style={{ color: "var(--article-die)" }}>
+              {pick(STR.gFem, locale)}
+            </span>
+            <span style={{ color: "var(--article-das)" }}>
+              {pick(STR.gNeut, locale)}
+            </span>
+            <span className="text-fg-muted">
+              {pick(STR.gPl, locale)}
+            </span>
           </div>
 
           {caseRows.map((r, i) => {
@@ -761,22 +771,33 @@ function AdjectiveDeclensionCard({
             return (
               <div
                 key={r.key}
-                className="grid grid-cols-[72px_1fr_1fr_1fr_1fr] gap-2 py-2"
-                style={
-                  i === caseRows.length - 1
-                    ? undefined
-                    : { borderBottom: "1px solid var(--border)" }
-                }
+                className={clsx(colTpl, "px-3 py-3 items-center")}
+                style={{
+                  borderTop:
+                    i === 0 ? undefined : "1px solid var(--border)",
+                  background:
+                    i % 2 === 0
+                      ? "transparent"
+                      : "color-mix(in srgb, var(--fg) 3%, transparent)",
+                }}
               >
-                <BodyCell>
-                  <span className="font-semibold text-fg-muted">
-                    {trLabel}
-                  </span>
-                </BodyCell>
-                <BodyCell>{row.m}</BodyCell>
-                <BodyCell>{row.f}</BodyCell>
-                <BodyCell>{row.n}</BodyCell>
-                <BodyCell>{row.pl}</BodyCell>
+                <span
+                  className="font-sans font-semibold text-[14px] text-fg-muted"
+                >
+                  {trLabel}
+                </span>
+                <span className="font-sans text-[15px] text-fg">
+                  {row.m}
+                </span>
+                <span className="font-sans text-[15px] text-fg">
+                  {row.f}
+                </span>
+                <span className="font-sans text-[15px] text-fg">
+                  {row.n}
+                </span>
+                <span className="font-sans text-[15px] text-fg">
+                  {row.pl}
+                </span>
               </div>
             );
           })}
@@ -845,9 +866,13 @@ function Tile({
   valueColor?: string;
   outlined?: boolean;
 }) {
+  // Label up top, value below. Reads like a definition list and
+  // matches the way every grammar textbook captions its forms
+  // ("Positiv: groß", "Perfekt: ist gefahren"). Label font sized
+  // to be actually legible (12px, not 10px).
   return (
     <div
-      className="flex flex-col items-center justify-center rounded-xl py-3 px-3 gap-0.5"
+      className="flex flex-col items-center justify-center rounded-xl py-3 px-3 gap-1"
       style={{
         background: "var(--surface-sunk)",
         border:
@@ -857,16 +882,16 @@ function Tile({
       }}
     >
       <div
+        className="font-sans font-semibold text-[12px] uppercase text-fg-muted"
+        style={{ letterSpacing: "0.5px" }}
+      >
+        {label}
+      </div>
+      <div
         className="font-sans font-bold leading-none text-[18px] sm:text-[20px]"
         style={{ color: valueColor ?? "var(--fg)" }}
       >
         {value}
-      </div>
-      <div
-        className="font-sans text-[10px] uppercase text-fg-faint"
-        style={{ letterSpacing: "0.4px" }}
-      >
-        {label}
       </div>
     </div>
   );
