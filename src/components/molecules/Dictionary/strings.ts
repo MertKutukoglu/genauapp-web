@@ -184,6 +184,11 @@ export const STR = {
     tr: "Başka bir mastar fiille birlikte (ich habe gehen dürfen).",
   } satisfies S,
 
+  preferredForm: {
+    en: "Preferred everyday form",
+    tr: "Günlük kullanımda tercih edilen",
+  } satisfies S,
+
   auxiliary: {
     en: "Auxiliary",
     tr: "Yardımcı fiil",

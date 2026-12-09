@@ -674,21 +674,31 @@ function ConjugationCard({
       >
         {pages.map((p, i) => {
           const selected = i === active;
+          const isPreferred =
+            (v.konjunktiv2Preferred === "synthetic" &&
+              p.key === "konjunktiv2") ||
+            (v.konjunktiv2Preferred === "wuerde" &&
+              p.key === "konjunktiv2Wuerde");
           return (
             <button
               key={p.key}
               type="button"
               onClick={() => setActive(i)}
               aria-pressed={selected}
-              className="shrink-0 inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
+              title={isPreferred ? pick(STR.preferredForm, locale) : undefined}
+              className="shrink-0 inline-flex items-center gap-1 justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
               style={{
                 color: selected
                   ? "var(--surface-card)"
-                  : "var(--fg-muted)",
+                  : isPreferred
+                    ? "var(--accent)"
+                    : "var(--fg-muted)",
                 background: selected ? "var(--fg)" : "transparent",
                 border: selected
                   ? "1px solid var(--fg)"
-                  : "1px solid var(--border)",
+                  : isPreferred
+                    ? "1px solid color-mix(in srgb, var(--accent) 50%, transparent)"
+                    : "1px solid var(--border)",
               }}
             >
               {p.key === "present"
@@ -710,6 +720,19 @@ function ConjugationCard({
                               : p.key === "imperativ"
                                 ? "Imperativ"
                                 : p.title}
+              {isPreferred ? (
+                <span
+                  aria-hidden
+                  className="inline-block rounded-full"
+                  style={{
+                    width: 6,
+                    height: 6,
+                    background: selected
+                      ? "var(--surface-card)"
+                      : "var(--accent)",
+                  }}
+                />
+              ) : null}
             </button>
           );
         })}

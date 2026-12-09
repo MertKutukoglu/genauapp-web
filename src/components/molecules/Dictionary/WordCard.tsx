@@ -181,17 +181,8 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
               name="genau-hint"
               className="w-4 h-4"
               style={{ color: heroColor }}
-              aria-hidden
+              aria-label={pick(STR.rule, locale)}
             />
-            <span
-              className="font-sans font-semibold text-[11px] uppercase"
-              style={{
-                color: `color-mix(in srgb, ${heroColor} 70%, var(--fg-muted))`,
-                letterSpacing: "0.4px",
-              }}
-            >
-              {pick(STR.rule, locale)}
-            </span>
             <span className="font-sans font-semibold text-[14px]">
               {ruleText}
             </span>
