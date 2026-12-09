@@ -199,6 +199,21 @@ export const STR = {
     tr: "Karşılaştırma",
   } satisfies S,
 
+  weakDeclension: {
+    en: "Weak declension",
+    tr: "Zayıf çekim",
+  } satisfies S,
+
+  weakDeclensionHint: {
+    en: "After der, die, das, dieser, jener, …",
+    tr: "der, die, das, dieser, jener'den sonra",
+  } satisfies S,
+
+  gMasc: { en: "Masc.", tr: "Eril" } satisfies S,
+  gFem: { en: "Fem.", tr: "Dişil" } satisfies S,
+  gNeut: { en: "Neut.", tr: "Nötr" } satisfies S,
+  gPl: { en: "Plural", tr: "Çoğul" } satisfies S,
+
   positive: {
     en: "Positive",
     tr: "Pozitif",

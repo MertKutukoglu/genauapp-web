@@ -93,6 +93,7 @@ export function GrammarInfoModule({
   const hasComparison =
     isAdj &&
     (!!entry.adjective!.komparativ || !!entry.adjective!.superlativ);
+  const hasAdjDeclension = isAdj && !!entry.adjective!.declensionWeak;
 
   // Tags render on the WordCard hero row now, not in this module.
 
@@ -107,6 +108,7 @@ export function GrammarInfoModule({
     hasConjugation ||
     hasPerfekt ||
     hasComparison ||
+    hasAdjDeclension ||
     hasPhrases ||
     hasRelations;
   if (!anything) return null;
@@ -159,6 +161,10 @@ export function GrammarInfoModule({
 
       {hasComparison ? (
         <AdjectiveCard entry={entry} locale={locale} />
+      ) : null}
+
+      {isAdj && entry.adjective?.declensionWeak ? (
+        <AdjectiveDeclensionCard entry={entry} locale={locale} />
       ) : null}
 
       {/* Grammar tags live on the WordCard hero row for every type
@@ -688,6 +694,93 @@ function AdjectiveCard({
         ) : (
           <div />
         )}
+      </div>
+    </SubCard>
+  );
+}
+
+function AdjectiveDeclensionCard({
+  entry,
+  locale,
+}: {
+  entry: DictionaryEntry;
+  locale: DictLocale;
+}) {
+  const weak = entry.adjective?.declensionWeak;
+  if (!weak) return null;
+  const caseRows: Array<{
+    key: "nom" | "akk" | "dat" | "gen";
+    label: string;
+  }> = [
+    { key: "nom", label: "Nominativ" },
+    { key: "akk", label: "Akkusativ" },
+    { key: "dat", label: "Dativ" },
+    { key: "gen", label: "Genitiv" },
+  ];
+  return (
+    <SubCard title={pick(STR.weakDeclension, locale)}>
+      <div
+        className="font-sans text-[12px] text-fg-muted leading-snug"
+        style={{ marginTop: -4 }}
+      >
+        {pick(STR.weakDeclensionHint, locale)}
+      </div>
+
+      <div className="overflow-x-auto">
+        <div className="min-w-[440px]">
+          {/* Header: case column + 4 gender columns */}
+          <div
+            className="grid grid-cols-[72px_1fr_1fr_1fr_1fr] gap-2 py-2 border-b"
+            style={{ borderColor: "var(--border)" }}
+          >
+            <HeadCell>&nbsp;</HeadCell>
+            <HeadCell>
+              <span style={{ color: "var(--article-der)" }}>
+                {pick(STR.gMasc, locale)}
+              </span>
+            </HeadCell>
+            <HeadCell>
+              <span style={{ color: "var(--article-die)" }}>
+                {pick(STR.gFem, locale)}
+              </span>
+            </HeadCell>
+            <HeadCell>
+              <span style={{ color: "var(--article-das)" }}>
+                {pick(STR.gNeut, locale)}
+              </span>
+            </HeadCell>
+            <HeadCell>{pick(STR.gPl, locale)}</HeadCell>
+          </div>
+
+          {caseRows.map((r, i) => {
+            const row = weak[r.key];
+            const trLabel =
+              locale === "tr"
+                ? CASE_LABEL_TR[r.label] ?? r.label
+                : r.label;
+            return (
+              <div
+                key={r.key}
+                className="grid grid-cols-[72px_1fr_1fr_1fr_1fr] gap-2 py-2"
+                style={
+                  i === caseRows.length - 1
+                    ? undefined
+                    : { borderBottom: "1px solid var(--border)" }
+                }
+              >
+                <BodyCell>
+                  <span className="font-semibold text-fg-muted">
+                    {trLabel}
+                  </span>
+                </BodyCell>
+                <BodyCell>{row.m}</BodyCell>
+                <BodyCell>{row.f}</BodyCell>
+                <BodyCell>{row.n}</BodyCell>
+                <BodyCell>{row.pl}</BodyCell>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </SubCard>
   );

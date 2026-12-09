@@ -149,11 +149,33 @@ export interface VerbDetails {
   impersonal?: boolean;
 }
 
+/**
+ * Adjective declension rows: 4 cases (Nom/Akk/Dat/Gen) × 4 genders
+ * (masculine / feminine / neuter / plural). Fully populated per table.
+ * One table per declension kind (weak today, strong and mixed will
+ * join once the data is in).
+ */
+export interface AdjectiveDeclensionCells {
+  m: string;
+  f: string;
+  n: string;
+  pl: string;
+}
+
+export interface AdjectiveDeclension {
+  nom: AdjectiveDeclensionCells;
+  akk: AdjectiveDeclensionCells;
+  dat: AdjectiveDeclensionCells;
+  gen: AdjectiveDeclensionCells;
+}
+
 export interface AdjectiveDetails {
   positive: string;
   komparativ?: string;
   superlativ?: string;
-  declensionWeak?: CaseRow[];
+  /** Weak declension: used after a definite article or der-word
+   *  (der große Mann, die große Frau, diese großen Männer, ...). */
+  declensionWeak?: AdjectiveDeclension;
 }
 
 export interface DictionaryEntry {

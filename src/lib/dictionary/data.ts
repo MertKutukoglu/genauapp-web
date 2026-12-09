@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type {
+  AdjectiveDeclension,
+  AdjectiveDeclensionCells,
   ArticleColor,
   AuxiliaryAlt,
   CaseRow,
@@ -471,6 +473,7 @@ function transformRow(row: DictEntryRow): DictionaryEntry {
       positive: row.german,
       komparativ: (d["komparativ"] as string | undefined) ?? undefined,
       superlativ: (d["superlativ"] as string | undefined) ?? undefined,
+      declensionWeak: mapAdjectiveDeclension(d["declension_weak"]),
     };
   }
 
@@ -531,6 +534,30 @@ const NOUN_CASE_ORDER: Array<[string, string, string]> = [
   ["dat", "Dativ", "Wem?"],
   ["gen", "Genitiv", "Wessen?"],
 ];
+
+function mapAdjectiveDeclension(
+  raw: unknown,
+): AdjectiveDeclension | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const d = raw as Record<string, unknown>;
+  const takeCells = (k: string): AdjectiveDeclensionCells | null => {
+    const v = d[k];
+    if (!v || typeof v !== "object") return null;
+    const cells = v as Record<string, unknown>;
+    const m = typeof cells.m === "string" ? cells.m : "";
+    const f = typeof cells.f === "string" ? cells.f : "";
+    const n = typeof cells.n === "string" ? cells.n : "";
+    const pl = typeof cells.pl === "string" ? cells.pl : "";
+    if (!m && !f && !n && !pl) return null;
+    return { m, f, n, pl };
+  };
+  const nom = takeCells("nom");
+  const akk = takeCells("akk");
+  const dat = takeCells("dat");
+  const gen = takeCells("gen");
+  if (!nom || !akk || !dat || !gen) return undefined;
+  return { nom, akk, dat, gen };
+}
 
 function mapNounDeclension(raw: unknown): CaseRow[] | undefined {
   if (!raw || typeof raw !== "object") return undefined;
