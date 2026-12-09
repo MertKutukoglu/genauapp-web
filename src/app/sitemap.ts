@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BLOG_POSTS } from "@/content/blog/posts";
-import { getAllSlugs } from "@/lib/dictionary/data";
+import { getTopSlugs } from "@/lib/dictionary/data";
 
 /**
  * sitemap.xml, the public surface we want indexed.
@@ -132,10 +132,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  // Dictionary entries: one per locale per published slug pulled
-  // from public.dict_entries. Shared slug across locales keeps the
-  // alternates clean.
-  const dictSlugs = await getAllSlugs();
+  // Dictionary entries: one per locale per slug. We cap the submitted
+  // set at the 1500 most frequent words (by `frequency_rank`) so
+  // Google can actually crawl and index them inside a reasonable
+  // window. The full ~8000 published entries are still live and
+  // reachable from on-site search and direct links; they simply are
+  // not in the sitemap yet. Lift this cap in stages (1500 → 3000 →
+  // 5000 → all) once the first batch is indexed and ranking.
+  const DICT_SITEMAP_CAP = 1500;
+  const dictSlugs = await getTopSlugs(DICT_SITEMAP_CAP);
   for (const slug of dictSlugs) {
     const alternates = {
       languages: {

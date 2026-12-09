@@ -75,12 +75,45 @@ const FULL_ENTRY_COLUMNS =
   "slug, german, type, level, translation, rule_key, rule, themes, frequency_rank, details";
 
 /**
- * Every published slug, slug-only. Used by generateStaticParams at
- * build time and by sitemap.ts at runtime. Streams in 1000-row chunks
- * so a dataset of any realistic size is covered without silent
- * truncation at the Supabase default row limit. The payload is tiny
- * (bare slug strings), so the sitemap cost stays measured in
- * kilobytes, not the 50+ MB the old full-entry pull cost.
+ * Top N published slugs by `frequency_rank`, slug-only.
+ *
+ * Used by `sitemap.ts` to tell Google which URLs matter most.
+ * Shrinking the sitemap concentrates Google's crawl budget on the
+ * highest-value words first: on a brand-new site with an 8000-row
+ * dataset, submitting all 8000 at once leaves most pages in
+ * "Discovered – currently not indexed" because the crawler budgets
+ * them out before authority accrues. Capping the sitemap at ~1500
+ * popular words gets those indexed in 2 to 4 weeks, then the cap can
+ * be lifted in stages (1500 → 3000 → 5000 → all) as authority grows.
+ *
+ * This does NOT remove pages from the site: every dict word page is
+ * still live at `/dictionary/<slug>` and `/tr/sozluk/<slug>`, still
+ * reachable from search, direct URLs, and internal links. The cap
+ * only changes which URLs Google is told to prioritise.
+ */
+export async function getTopSlugs(limit: number): Promise<string[]> {
+  const supabase = makeClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("dict_entries")
+    .select("slug")
+    .eq("published", true)
+    .order("frequency_rank", { ascending: true, nullsFirst: false })
+    .order("slug", { ascending: true })
+    .limit(limit);
+  if (error) {
+    throw new Error(`dict_entries top-slugs fetch failed: ${error.message}`);
+  }
+  return ((data ?? []) as Array<{ slug: string }>).map((r) => r.slug);
+}
+
+/**
+ * Every published slug, slug-only. Kept for build-time uses that need
+ * the full list (none currently; generateStaticParams on word pages
+ * uses getTopEntries(50) instead). Streams in 1000-row chunks so a
+ * dataset of any realistic size is covered without silent truncation
+ * at the Supabase default row limit. Avoid at runtime, the slug-only
+ * payload is small but still hits a few hundred KB on big datasets.
  */
 export async function getAllSlugs(): Promise<string[]> {
   const supabase = makeClient();
