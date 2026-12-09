@@ -10,9 +10,11 @@ import type {
   ConjugationRow,
   LeveledExample,
   Collocation,
+  WordRelation,
 } from "./types";
 import { STR, TYPE_LABEL, CASE_LABEL_TR, pick } from "./strings";
 import { useTranslationLang } from "./TranslationLangContext";
+import { WordRelations } from "./WordRelations";
 
 /**
  * GrammarInfoModule, rebranded "Word Anatomy".
@@ -53,6 +55,13 @@ const ARTICLE_COLOR = {
 export interface GrammarInfoModuleProps {
   entry: DictionaryEntry;
   locale: DictLocale;
+  /** Related words live below Common phrases and above the Flag
+   *  card, so this module now owns them too. Empty array means
+   *  the Related words section is skipped. */
+  relations?: WordRelation[];
+  /** Base path for the related-word link slugs, e.g. "/dictionary"
+   *  or "/tr/sozluk". Required when relations are non-empty. */
+  hrefPrefix?: string;
   /** When wrapped in GrammarInfoDisclosure, the disclosure trigger
    *  already carries the title, so hide the inner header. */
   hideHeader?: boolean;
@@ -62,6 +71,8 @@ export interface GrammarInfoModuleProps {
 export function GrammarInfoModule({
   entry,
   locale,
+  relations,
+  hrefPrefix,
   hideHeader = false,
   className,
 }: GrammarInfoModuleProps) {
@@ -90,12 +101,14 @@ export function GrammarInfoModule({
   const hasPhrases =
     !!entry.collocations && entry.collocations.length > 0;
 
+  const hasRelations = !!relations && relations.length > 0;
   const anything =
     hasNounGrammar ||
     hasConjugation ||
     hasPerfekt ||
     hasComparison ||
-    hasPhrases;
+    hasPhrases ||
+    hasRelations;
   if (!anything) return null;
 
   return (
@@ -156,6 +169,14 @@ export function GrammarInfoModule({
           collocations={entry.collocations!}
           locale={locale}
           tLang={tLang}
+        />
+      ) : null}
+
+      {relations && relations.length > 0 && hrefPrefix ? (
+        <WordRelations
+          relations={relations}
+          locale={locale}
+          hrefPrefix={hrefPrefix}
         />
       ) : null}
 

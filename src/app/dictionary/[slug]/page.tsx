@@ -8,7 +8,6 @@ import {
   TranslationLangProvider,
   TranslationLangToggle,
   DictWordViewTracker,
-  WordRelations,
 } from "@/components/molecules/Dictionary";
 import {
   getEntryBySlug,
@@ -123,10 +122,10 @@ export default async function DictionaryWordPage({
 
           <div className="mt-6 flex flex-col gap-5">
             <WordCard entry={entry} locale="en" />
-            <GrammarInfoDisclosure entry={entry} locale="en" />
-            <WordRelations
-              relations={relations}
+            <GrammarInfoDisclosure
+              entry={entry}
               locale="en"
+              relations={relations}
               hrefPrefix="/dictionary"
             />
           </div>

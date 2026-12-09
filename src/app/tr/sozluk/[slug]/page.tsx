@@ -8,7 +8,6 @@ import {
   TranslationLangProvider,
   TranslationLangToggle,
   DictWordViewTracker,
-  WordRelations,
 } from "@/components/molecules/Dictionary";
 import {
   getEntryBySlug,
@@ -110,10 +109,10 @@ export default async function SozlukWordPage({
 
           <div className="mt-6 flex flex-col gap-5">
             <WordCard entry={entry} locale="tr" />
-            <GrammarInfoDisclosure entry={entry} locale="tr" />
-            <WordRelations
-              relations={relations}
+            <GrammarInfoDisclosure
+              entry={entry}
               locale="tr"
+              relations={relations}
               hrefPrefix="/tr/sozluk"
             />
           </div>

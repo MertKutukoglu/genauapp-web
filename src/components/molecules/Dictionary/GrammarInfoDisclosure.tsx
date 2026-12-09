@@ -4,7 +4,7 @@ import * as React from "react";
 import { clsx } from "@/lib/utils/clsx";
 import { Icon } from "@/components/atoms/Icon/Icon";
 import { trackDict } from "@/lib/analytics/dict";
-import type { DictionaryEntry, DictLocale } from "./types";
+import type { DictionaryEntry, DictLocale, WordRelation } from "./types";
 import { STR, TYPE_LABEL, pick } from "./strings";
 import { GrammarInfoModule } from "./GrammarInfoModule";
 
@@ -26,6 +26,12 @@ import { GrammarInfoModule } from "./GrammarInfoModule";
 export interface GrammarInfoDisclosureProps {
   entry: DictionaryEntry;
   locale: DictLocale;
+  /** Related words, piped straight into the Anatomy module so the
+   *  Related words card sits below Common phrases and above Flag. */
+  relations?: WordRelation[];
+  /** Base path for related-word slugs, e.g. "/dictionary" or
+   *  "/tr/sozluk". Required when relations are non-empty. */
+  hrefPrefix?: string;
   defaultOpen?: boolean;
   className?: string;
 }
@@ -33,6 +39,8 @@ export interface GrammarInfoDisclosureProps {
 export function GrammarInfoDisclosure({
   entry,
   locale,
+  relations,
+  hrefPrefix,
   defaultOpen = true,
   className,
 }: GrammarInfoDisclosureProps) {
@@ -115,6 +123,8 @@ export function GrammarInfoDisclosure({
       <GrammarInfoModule
         entry={entry}
         locale={locale}
+        relations={relations}
+        hrefPrefix={hrefPrefix}
         hideHeader
       />
     </details>
