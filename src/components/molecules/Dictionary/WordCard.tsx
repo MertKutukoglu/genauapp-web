@@ -62,8 +62,14 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
 
   // Verb's grammar tag on the main card (iOS pattern: Regular /
   // Separable / Irregular shows prominently next to the headword).
-  const verbSurfaceTag =
-    entry.type === "verb" && entry.tags[0] ? entry.tags[0] : null;
+  // Grammar tags for the hero chip row, right under the translation.
+  // Nouns already show their gender via the article color on the
+  // headword, so masculine/feminine/neuter pills would duplicate that
+  // signal; drop them. Everything else (irregular, separable,
+  // accusative, +sein, reflexive, modal, etc.) stays.
+  const heroTags = entry.tags.filter(
+    (t) => !["masculine", "feminine", "neuter"].includes(t.key),
+  );
 
   return (
     <article
@@ -78,30 +84,39 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
         boxShadow: "0 4px 12px color-mix(in srgb, var(--fg) 4%, transparent)",
       }}
     >
-      {/* Toolbar: speaker + bookmark. Both are stubs that open the
-          in-app CTA popover (not wired here; the hooks point at the
-          parent page via data-dict-action). */}
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          data-dict-action="speak"
-          aria-label={pick(STR.listenInApp, locale)}
-          title={pick(STR.listenInApp, locale)}
-          className="inline-flex items-center justify-center text-fg-faint hover:text-fg transition-colors"
-          style={{ width: 28, height: 28 }}
+      {/* Toolbar: speaker + bookmark (left) and type · level badge
+          (right). Both action buttons are stubs that open the in-app
+          CTA popover; the hooks point at the parent page via
+          data-dict-action. */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            data-dict-action="speak"
+            aria-label={pick(STR.listenInApp, locale)}
+            title={pick(STR.listenInApp, locale)}
+            className="inline-flex items-center justify-center text-fg-faint hover:text-fg transition-colors"
+            style={{ width: 28, height: 28 }}
+          >
+            <Icon name="speaker" className="w-6 h-6" />
+          </button>
+          <button
+            type="button"
+            data-dict-action="bookmark"
+            aria-label={pick(STR.saveInApp, locale)}
+            title={pick(STR.saveInApp, locale)}
+            className="inline-flex items-center justify-center text-fg-faint hover:text-fg transition-colors"
+            style={{ width: 28, height: 28 }}
+          >
+            <Icon name="bookmark-plus" className="w-6 h-6" />
+          </button>
+        </div>
+        <div
+          className="font-sans text-[11px] uppercase text-fg-faint"
+          style={{ letterSpacing: "0.6px" }}
         >
-          <Icon name="speaker" className="w-6 h-6" />
-        </button>
-        <button
-          type="button"
-          data-dict-action="bookmark"
-          aria-label={pick(STR.saveInApp, locale)}
-          title={pick(STR.saveInApp, locale)}
-          className="inline-flex items-center justify-center text-fg-faint hover:text-fg transition-colors"
-          style={{ width: 28, height: 28 }}
-        >
-          <Icon name="bookmark-plus" className="w-6 h-6" />
-        </button>
+          {pick(TYPE_LABEL[entry.type], locale)} · {entry.level}
+        </div>
       </div>
 
       {/* Hero block: article + word (whole unit tinted for nouns),
@@ -130,8 +145,12 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
           </p>
         ) : null}
 
-        {verbSurfaceTag ? (
-          <GrammarTagPill tag={verbSurfaceTag} />
+        {heroTags.length > 0 ? (
+          <div className="flex flex-wrap justify-center gap-2 mt-1">
+            {heroTags.map((t) => (
+              <GrammarTagPill key={t.key} tag={t} />
+            ))}
+          </div>
         ) : null}
 
         {ruleText ? (
@@ -191,13 +210,6 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
         </div>
       ) : null}
 
-      {/* Type eyebrow at the foot. Small, muted, ending the card. */}
-      <div
-        className="font-sans text-[11px] uppercase text-fg-faint text-center"
-        style={{ letterSpacing: "0.4px" }}
-      >
-        {pick(TYPE_LABEL[entry.type], locale)} · {entry.level}
-      </div>
     </article>
   );
 }

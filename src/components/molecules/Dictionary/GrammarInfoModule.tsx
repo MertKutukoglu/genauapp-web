@@ -84,12 +84,7 @@ export function GrammarInfoModule({
     isAdj &&
     (!!entry.adjective!.komparativ || !!entry.adjective!.superlativ);
 
-  // Tags: skip noun gender pills (article already shows gender).
-  // Keep the rest (n-Deklination, regular/irregular, separable,
-  // case requirements, +sein).
-  const tags = entry.tags.filter(
-    (t) => !["masculine", "feminine", "neuter"].includes(t.key),
-  );
+  // Tags render on the WordCard hero row now, not in this module.
 
   const allSamples = [...entry.leveledExamples].sort((a, b) =>
     a.level.localeCompare(b.level),
@@ -106,7 +101,6 @@ export function GrammarInfoModule({
     hasConjugation ||
     hasPerfekt ||
     hasComparison ||
-    tags.length > 0 ||
     hasSamples ||
     hasPhrases;
   if (!anything) return null;
@@ -153,7 +147,7 @@ export function GrammarInfoModule({
       ) : null}
 
       {isVerb ? (
-        <VerbGrammarCard entry={entry} locale={locale} tags={tags} />
+        <VerbGrammarCard entry={entry} locale={locale} />
       ) : null}
 
       {hasConjugation ? (
@@ -161,15 +155,11 @@ export function GrammarInfoModule({
       ) : null}
 
       {hasComparison ? (
-        <AdjectiveCard entry={entry} locale={locale} tags={tags} />
+        <AdjectiveCard entry={entry} locale={locale} />
       ) : null}
 
-      {!isVerb &&
-      !isAdj &&
-      tags.length > 0 &&
-      entry.type !== "noun" ? (
-        <TagsOnlyCard tags={tags} locale={locale} />
-      ) : null}
+      {/* Grammar tags live on the WordCard hero row for every type
+          now, so there is no standalone TagsOnlyCard section here. */}
 
       {hasSamples ? (
         <SamplesCard
@@ -431,18 +421,17 @@ const HILFSVERB_COLOR: Record<"haben" | "sein", string> = {
 function VerbGrammarCard({
   entry,
   locale,
-  tags,
 }: {
   entry: DictionaryEntry;
   locale: DictLocale;
-  tags: DictionaryEntry["tags"];
 }) {
   const v = entry.verb!;
   const hasPerfekt = !!v.auxiliary || !!v.perfektForm;
   const hasPartizip = !!v.partizip1 || !!v.partizip2;
-  const hasTags = tags.length > 0;
 
-  if (!hasPerfekt && !hasPartizip && !hasTags) return null;
+  // Grammar tags render on the WordCard (hero chip row under the
+  // translation), not here. This card is only for the tile rows.
+  if (!hasPerfekt && !hasPartizip) return null;
 
   return (
     <>
@@ -484,16 +473,6 @@ function VerbGrammarCard({
             ) : (
               <div />
             )}
-          </div>
-        </SubCard>
-      ) : null}
-
-      {hasTags ? (
-        <SubCard title={pick(STR.tags, locale)}>
-          <div className="flex flex-wrap gap-2">
-            {tags.map((t) => (
-              <GrammarTagPill key={t.key} tag={t} />
-            ))}
           </div>
         </SubCard>
       ) : null}
@@ -658,11 +637,9 @@ function PerfektAndTagsCard({
 function AdjectiveCard({
   entry,
   locale,
-  tags,
 }: {
   entry: DictionaryEntry;
   locale: DictLocale;
-  tags: DictionaryEntry["tags"];
 }) {
   const a = entry.adjective!;
   return (
@@ -680,14 +657,6 @@ function AdjectiveCard({
           <div />
         )}
       </div>
-
-      {tags.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <GrammarTagPill key={t.key} tag={t} />
-          ))}
-        </div>
-      ) : null}
     </SubCard>
   );
 }
