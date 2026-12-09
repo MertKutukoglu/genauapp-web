@@ -49,7 +49,12 @@ export interface ConjugationRow {
 
 export interface GrammarTag {
   key: string;             // "regular", "separable", "accusative"
-  label: string;           // "Regular", "Separable", "+ Akkusativ"
+  /** Localized label: German grammar terms ("+ Akkusativ",
+   *  "n-Deklination", "+ sein") carry the same string in both
+   *  locales; qualitative terms ("Regular", "Irregular",
+   *  "Separable", ...) get their Turkish equivalents. The UI
+   *  picks by locale at render time. */
+  label: { en: string; tr: string };
   tone: "ok" | "warn" | "danger" | "info" | "neutral";
   explanation?: string;    // shown in popover (locale aware upstream)
 }

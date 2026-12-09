@@ -12,7 +12,6 @@ import type {
   Collocation,
 } from "./types";
 import { STR, TYPE_LABEL, CASE_LABEL_TR, pick } from "./strings";
-import { GrammarTagPill } from "./WordCard";
 import { useTranslationLang } from "./TranslationLangContext";
 
 /**
@@ -580,57 +579,6 @@ function ConjugationCard({
 }
 
 /* ================================================================ *
- *  Perfekt + tags card (verb)                                       *
- * ================================================================ */
-
-function PerfektAndTagsCard({
-  entry,
-  locale,
-  tags,
-}: {
-  entry: DictionaryEntry;
-  locale: DictLocale;
-  tags: DictionaryEntry["tags"];
-}) {
-  const v = entry.verb!;
-  const hasPerfekt = !!v.auxiliary || !!v.perfektForm;
-  return (
-    <SubCard title={hasPerfekt ? pick(STR.perfekt, locale) : pick(STR.tags, locale)}>
-      {hasPerfekt ? (
-        <div className="grid grid-cols-2 gap-2">
-          {v.auxiliary ? (
-            <Tile
-              label={pick(STR.auxiliary, locale)}
-              value={v.auxiliary}
-              valueColor={v.auxiliary === "haben" ? "#14B8A6" : "#E8A838"}
-              outlined
-            />
-          ) : (
-            <div />
-          )}
-          {v.perfektForm ? (
-            <Tile
-              label={pick(STR.perfektForm, locale)}
-              value={v.perfektForm}
-            />
-          ) : (
-            <div />
-          )}
-        </div>
-      ) : null}
-
-      {tags.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <GrammarTagPill key={t.key} tag={t} />
-          ))}
-        </div>
-      ) : null}
-    </SubCard>
-  );
-}
-
-/* ================================================================ *
  *  Adjective card                                                   *
  * ================================================================ */
 
@@ -656,28 +604,6 @@ function AdjectiveCard({
         ) : (
           <div />
         )}
-      </div>
-    </SubCard>
-  );
-}
-
-/* ================================================================ *
- *  Tags-only card (fallback for other types)                        *
- * ================================================================ */
-
-function TagsOnlyCard({
-  tags,
-  locale,
-}: {
-  tags: DictionaryEntry["tags"];
-  locale: DictLocale;
-}) {
-  return (
-    <SubCard title={pick(STR.tags, locale)}>
-      <div className="flex flex-wrap gap-2">
-        {tags.map((t) => (
-          <GrammarTagPill key={t.key} tag={t} />
-        ))}
       </div>
     </SubCard>
   );

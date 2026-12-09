@@ -148,7 +148,7 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
         {heroTags.length > 0 ? (
           <div className="flex flex-wrap justify-center gap-2 mt-1">
             {heroTags.map((t) => (
-              <GrammarTagPill key={t.key} tag={t} />
+              <GrammarTagPill key={t.key} tag={t} locale={locale} />
             ))}
           </div>
         ) : null}
@@ -227,8 +227,18 @@ const TAG_COLOR: Record<string, string> = {
   neutral: "var(--fg-muted)",
 };
 
-export function GrammarTagPill({ tag }: { tag: { label: string; tone: keyof typeof TAG_COLOR } }) {
+export function GrammarTagPill({
+  tag,
+  locale,
+}: {
+  tag: {
+    label: { en: string; tr: string };
+    tone: keyof typeof TAG_COLOR;
+  };
+  locale: DictLocale;
+}) {
   const color = TAG_COLOR[tag.tone] ?? TAG_COLOR.neutral;
+  const text = locale === "tr" ? tag.label.tr : tag.label.en;
   return (
     <span
       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-sans font-semibold text-[12px]"
@@ -248,7 +258,7 @@ export function GrammarTagPill({ tag }: { tag: { label: string; tone: keyof type
           background: color,
         }}
       />
-      {tag.label}
+      {text}
     </span>
   );
 }

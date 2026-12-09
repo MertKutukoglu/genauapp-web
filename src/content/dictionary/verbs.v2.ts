@@ -68,9 +68,9 @@ const ANRUFEN: DictionaryEntry = {
   level: "A1",
   translations: { english: "to call (on the phone)", turkish: "aramak" },
   tags: [
-    { key: "separable", label: "Separable", tone: "info" },
-    { key: "irregular", label: "Irregular", tone: "warn" },
-    { key: "accusative", label: "+ Akkusativ", tone: "neutral" },
+    { key: "separable", label: { en: "Separable", tr: "Ayrılabilir" }, tone: "info" },
+    { key: "irregular", label: { en: "Irregular", tr: "Kuralsız" }, tone: "warn" },
+    { key: "accusative", label: { en: "+ Akkusativ", tr: "+ Akkusativ" }, tone: "neutral" },
   ],
   leveledExamples: [
     { de: "Ich rufe meine Mutter jeden Sonntag an.", en: "I call my mother every Sunday.", tr: "Annemi her pazar ararım.", level: "A1" },
@@ -111,9 +111,9 @@ const SICH_ANMELDEN: DictionaryEntry = {
   level: "B1",
   translations: { english: "to register / sign up", turkish: "kayıt olmak" },
   tags: [
-    { key: "reflexive", label: "Reflexive", tone: "info" },
-    { key: "separable", label: "Separable", tone: "info" },
-    { key: "regular", label: "Regular", tone: "ok" },
+    { key: "reflexive", label: { en: "Reflexive", tr: "Dönüşlü" }, tone: "info" },
+    { key: "separable", label: { en: "Separable", tr: "Ayrılabilir" }, tone: "info" },
+    { key: "regular", label: { en: "Regular", tr: "Kurallı" }, tone: "ok" },
   ],
   leveledExamples: [
     { de: "Ich melde mich für den Kurs an.", en: "I'm signing up for the course.", tr: "Kursa kaydoluyorum.", level: "A1" },
@@ -159,8 +159,8 @@ const FAHREN: DictionaryEntry = {
     turkish: "Bir yerden başka bir yere hareket bildiren fiiller Perfekt'i sein ile kurar. fahren ve fliegen Akkusativ nesne aldığında haben ile kurulur.",
   },
   tags: [
-    { key: "irregular", label: "Irregular", tone: "warn" },
-    { key: "accusative", label: "+ Akkusativ", tone: "neutral" },
+    { key: "irregular", label: { en: "Irregular", tr: "Kuralsız" }, tone: "warn" },
+    { key: "accusative", label: { en: "+ Akkusativ", tr: "+ Akkusativ" }, tone: "neutral" },
   ],
   leveledExamples: [
     { de: "Ich fahre jeden Tag mit dem Bus zur Arbeit.", en: "I take the bus to work every day.", tr: "Her gün otobüsle işe gidiyorum.", level: "A1" },
@@ -210,8 +210,8 @@ const KOENNEN: DictionaryEntry = {
   level: "A1",
   translations: { english: "can / to be able to", turkish: "-ebilmek" },
   tags: [
-    { key: "modal", label: "Modal", tone: "info" },
-    { key: "irregular", label: "Irregular", tone: "warn" },
+    { key: "modal", label: { en: "Modal", tr: "Modal" }, tone: "info" },
+    { key: "irregular", label: { en: "Irregular", tr: "Kuralsız" }, tone: "warn" },
   ],
   leveledExamples: [
     { de: "Ich kann gut schwimmen.", en: "I can swim well.", tr: "İyi yüzebiliyorum.", level: "A1" },
@@ -253,8 +253,8 @@ const REGNEN: DictionaryEntry = {
   level: "A1",
   translations: { english: "to rain", turkish: "yağmur yağmak" },
   tags: [
-    { key: "impersonal", label: "Impersonal", tone: "info" },
-    { key: "regular", label: "Regular", tone: "ok" },
+    { key: "impersonal", label: { en: "Impersonal", tr: "Impersonal" }, tone: "info" },
+    { key: "regular", label: { en: "Regular", tr: "Kurallı" }, tone: "ok" },
   ],
   leveledExamples: [
     { de: "Es regnet.", en: "It's raining.", tr: "Yağmur yağıyor.", level: "A1" },
@@ -296,9 +296,9 @@ const HABEN: DictionaryEntry = {
   level: "A1",
   translations: { english: "to have", turkish: "sahip olmak" },
   tags: [
-    { key: "auxiliary", label: "Auxiliary", tone: "info" },
-    { key: "irregular", label: "Irregular", tone: "warn" },
-    { key: "accusative", label: "+ Akkusativ", tone: "neutral" },
+    { key: "auxiliary", label: { en: "Auxiliary", tr: "Auxiliary" }, tone: "info" },
+    { key: "irregular", label: { en: "Irregular", tr: "Kuralsız" }, tone: "warn" },
+    { key: "accusative", label: { en: "+ Akkusativ", tr: "+ Akkusativ" }, tone: "neutral" },
   ],
   leveledExamples: [
     { de: "Ich habe heute keine Zeit.", en: "I don't have time today.", tr: "Bugün vaktim yok.", level: "A1" },

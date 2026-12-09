@@ -629,7 +629,7 @@ function mapAuxiliaryAlt(raw: unknown): AuxiliaryAlt | undefined {
  * ================================================================ */
 
 interface TagSpec {
-  label: string;
+  label: GrammarTag["label"];
   tone: GrammarTag["tone"];
 }
 
@@ -641,16 +641,23 @@ interface TagSpec {
  * rule exists for the word, it comes from public.words.rule in
  * the DB (shown as the WordCard rule pill).
  */
+// German grammar terms (+ Akkusativ, + Dativ, + Genitiv, n-Deklination,
+// + sein) stay in German in both locales because that is how learners
+// look them up in dictionaries and textbooks. English descriptors
+// (Regular, Irregular, Separable, ...) get Turkish equivalents.
 const CASE_TAG_MAP: Record<string, TagSpec> = {
-  regular: { label: "Regular", tone: "ok" },
-  irregular: { label: "Irregular", tone: "danger" },
-  separable: { label: "Separable", tone: "warn" },
-  inseparable: { label: "Inseparable", tone: "info" },
-  accusative: { label: "+ Akkusativ", tone: "info" },
-  dative: { label: "+ Dativ", tone: "info" },
-  genitive: { label: "+ Genitiv", tone: "info" },
-  reflexive: { label: "Reflexive", tone: "info" },
-  modal: { label: "Modal", tone: "info" },
+  regular: { label: { en: "Regular", tr: "Kurallı" }, tone: "ok" },
+  irregular: { label: { en: "Irregular", tr: "Kuralsız" }, tone: "danger" },
+  separable: { label: { en: "Separable", tr: "Ayrılabilir" }, tone: "warn" },
+  inseparable: {
+    label: { en: "Inseparable", tr: "Ayrılamaz" },
+    tone: "info",
+  },
+  accusative: { label: { en: "+ Akkusativ", tr: "+ Akkusativ" }, tone: "info" },
+  dative: { label: { en: "+ Dativ", tr: "+ Dativ" }, tone: "info" },
+  genitive: { label: { en: "+ Genitiv", tr: "+ Genitiv" }, tone: "info" },
+  reflexive: { label: { en: "Reflexive", tr: "Dönüşlü" }, tone: "info" },
+  modal: { label: { en: "Modal", tr: "Modal" }, tone: "info" },
 };
 
 function buildTags(type: string, d: Record<string, unknown>): GrammarTag[] {
@@ -674,17 +681,33 @@ function buildTags(type: string, d: Record<string, unknown>): GrammarTag[] {
   if (type === "noun") {
     const article = d.article;
     if (article === "der" && !seen.has("masculine")) {
-      tags.push({ key: "masculine", label: "Masculine", tone: "info" });
+      tags.push({
+        key: "masculine",
+        label: { en: "Masculine", tr: "Eril" },
+        tone: "info",
+      });
       seen.add("masculine");
     } else if (article === "die" && !seen.has("feminine")) {
-      tags.push({ key: "feminine", label: "Feminine", tone: "danger" });
+      tags.push({
+        key: "feminine",
+        label: { en: "Feminine", tr: "Dişil" },
+        tone: "danger",
+      });
       seen.add("feminine");
     } else if (article === "das" && !seen.has("neuter")) {
-      tags.push({ key: "neuter", label: "Neuter", tone: "ok" });
+      tags.push({
+        key: "neuter",
+        label: { en: "Neuter", tr: "Nötr" },
+        tone: "ok",
+      });
       seen.add("neuter");
     }
     if (d.n_declension === true && !seen.has("n-declension")) {
-      tags.push({ key: "n-declension", label: "n-Deklination", tone: "warn" });
+      tags.push({
+        key: "n-declension",
+        label: { en: "n-Deklination", tr: "n-Deklination" },
+        tone: "warn",
+      });
       seen.add("n-declension");
     }
   }
@@ -693,7 +716,11 @@ function buildTags(type: string, d: Record<string, unknown>): GrammarTag[] {
   if (type === "verb") {
     const aux = d.auxiliary;
     if (aux === "sein" && !seen.has("aux-sein")) {
-      tags.push({ key: "aux-sein", label: "+ sein", tone: "info" });
+      tags.push({
+        key: "aux-sein",
+        label: { en: "+ sein", tr: "+ sein" },
+        tone: "info",
+      });
       seen.add("aux-sein");
     }
   }

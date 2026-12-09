@@ -28,14 +28,14 @@ const HAND_AUTHORED: DictionaryEntry[] = [
     tags: [
       {
         key: "masculine",
-        label: "Masculine",
+        label: { en: "Masculine", tr: "Eril" },
         tone: "info",
         explanation:
           "Masculine nouns take der in nominative, den in accusative, dem in dative, des in genitive.",
       },
       {
         key: "n-declension",
-        label: "n-Deklination",
+        label: { en: "n-Deklination", tr: "n-Deklination" },
         tone: "warn",
         explanation:
           "Takes an -en ending in every case except the nominative singular.",
@@ -115,7 +115,7 @@ const HAND_AUTHORED: DictionaryEntry[] = [
     tags: [
       {
         key: "feminine",
-        label: "Feminine",
+        label: { en: "Feminine", tr: "Dişil" },
         tone: "danger",
         explanation:
           "Feminine nouns take die in nominative and accusative, der in dative and genitive.",
@@ -195,7 +195,7 @@ const HAND_AUTHORED: DictionaryEntry[] = [
     tags: [
       {
         key: "neuter",
-        label: "Neuter",
+        label: { en: "Neuter", tr: "Nötr" },
         tone: "ok",
         explanation:
           "Neuter nouns take das in nominative and accusative, dem in dative, des in genitive.",
@@ -263,7 +263,7 @@ const HAND_AUTHORED: DictionaryEntry[] = [
     tags: [
       {
         key: "regular",
-        label: "Regular",
+        label: { en: "Regular", tr: "Kurallı" },
         tone: "ok",
         explanation: "The verb follows standard conjugation patterns.",
       },
@@ -316,7 +316,7 @@ const HAND_AUTHORED: DictionaryEntry[] = [
     tags: [
       {
         key: "irregular",
-        label: "Irregular comparison",
+        label: { en: "Irregular comparison", tr: "Kuralsız karşılaştırma" },
         tone: "warn",
         explanation: "gut takes the irregular comparative besser and superlative am besten.",
       },
