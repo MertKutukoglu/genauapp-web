@@ -1,40 +1,35 @@
 import * as React from "react";
 import Link from "next/link";
 import { clsx } from "@/lib/utils/clsx";
-import type {
-  DictLocale,
-  RelationKind,
-  WordRelation,
-} from "./types";
+import type { DictLocale, WordRelation } from "./types";
 
 /**
- * WordRelations · "İlişkili kelimeler" section on the word page.
+ * WordRelations · "Related words" / "İlişkili kelimeler" section on
+ * the word page.
  *
- * Spec: GenauApp_Word_Relations_Schema.md §4 (UI proposal). Renders a
- * section below Word Anatomy with one row per relation group:
+ * Mirrors the iOS Dictionary app's "Related words" card so the two
+ * platforms show the same structure (see IMG_9009 reference). The
+ * key moves vs. the earlier draft:
  *
- *   Eş anlamlı        synonym + regional          (symmetric)
- *   Zıt anlamlı       antonym                      (symmetric)
- *   Kelime ailesi     family                       (symmetric)
- *   Dikkat            confusable + false_friend +  (symmetric,
- *                     homophone                     subtle warning tint)
- *   Aynı yazılış      homonym                      (symmetric)
- *   Karşılığı         gender_pair                  (directional)
- *   Kısaltma          abbreviation                 (directional)
- *   Parçalar          compound_part                (directional, ordered)
+ *   - Outer card chrome with a bold section title at the top, not a
+ *     small uppercase label.
+ *   - Each relation row stacks vertically: uppercase label on top,
+ *     chips wrap below full width. Watch-out rows carry a small
+ *     warning icon in the label but no background tint.
+ *   - Chips show headword plus a muted level badge; no article
+ *     colour, no per-chip underline note. Notes render as paragraphs
+ *     at the end of the row, one per chip that has one, with the
+ *     chip's own word bolded as a prefix so the reader can see
+ *     which note belongs to which chip.
  *
- * SSR: this is a server component so Google sees every chip as an
- * internal link in the initial HTML. Server rendering is critical for
- * the SEO value (each chip adds one more internal link to the dict
- * authority graph; 540+ relations means 1000+ internal links sitewide).
- *
- * Empty rows are not rendered. If every group is empty, the whole
- * section is nothing, not a header with blank body.
+ * SSR, server component. Every chip is a real internal <a>, visible
+ * in the initial HTML, so Google counts them in the authority graph.
+ * Empty rows are skipped; if every row is empty, the section
+ * returns null.
  */
 
-type Direction = WordRelation["direction"];
-
 const TITLES: Record<string, { en: string; tr: string }> = {
+  section: { en: "Related words", tr: "İlişkili kelimeler" },
   synonyms: { en: "Synonyms", tr: "Eş anlamlı" },
   antonyms: { en: "Opposites", tr: "Zıt anlamlı" },
   family: { en: "Word family", tr: "Kelime ailesi" },
@@ -46,18 +41,6 @@ const TITLES: Record<string, { en: string; tr: string }> = {
   compound_used_in: { en: "Used in", tr: "Geçtiği bileşikler" },
   gender_female: { en: "Female counterpart", tr: "Kadın karşılığı" },
   gender_male: { en: "Male counterpart", tr: "Erkek karşılığı" },
-  section: { en: "Related words", tr: "İlişkili kelimeler" },
-};
-
-const SECTION_LABEL: Record<DictLocale, string> = {
-  en: TITLES.section.en,
-  tr: TITLES.section.tr,
-};
-
-const ARTICLE_COLOR: Record<string, string> = {
-  der: "var(--article-der)",
-  die: "var(--article-die)",
-  das: "var(--article-das)",
 };
 
 export interface WordRelationsProps {
@@ -75,19 +58,17 @@ export function WordRelations({
 }: WordRelationsProps) {
   if (relations.length === 0) return null;
 
-  // Bucket relations into rendered rows. Keep RPC order within each
-  // bucket (the RPC already sorts).
   const synonyms: WordRelation[] = [];
   const antonyms: WordRelation[] = [];
   const family: WordRelation[] = [];
   const watch: WordRelation[] = [];
   const homonym: WordRelation[] = [];
-  const abbrevLong: WordRelation[] = []; // this entry is the short form, pointing at the full form
-  const abbrevShort: WordRelation[] = []; // this entry is the full form, pointing at the abbreviations
+  const abbrevLong: WordRelation[] = [];
+  const abbrevShort: WordRelation[] = [];
   const compoundParts: WordRelation[] = [];
   const compoundUsedIn: WordRelation[] = [];
-  const genderFemale: WordRelation[] = []; // forward: the related word is the female counterpart
-  const genderMale: WordRelation[] = []; // backward: the related word is the male counterpart
+  const genderFemale: WordRelation[] = [];
+  const genderMale: WordRelation[] = [];
 
   for (const r of relations) {
     switch (r.relation) {
@@ -124,60 +105,54 @@ export function WordRelations({
     }
   }
 
-  // Order compound parts by position for the "Hand + Schuh" render.
   compoundParts.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
-  type RelationRowSpec = {
+  type Row = {
+    key: string;
     title: string;
     items: WordRelation[];
     tone?: "watch";
   };
-  const rows: RelationRowSpec[] = (
+  const rows: Row[] = (
     [
-      { title: pick(TITLES.synonyms, locale), items: synonyms },
-      { title: pick(TITLES.antonyms, locale), items: antonyms },
-      { title: pick(TITLES.family, locale), items: family },
-      { title: pick(TITLES.watch, locale), items: watch, tone: "watch" as const },
-      { title: pick(TITLES.homonym, locale), items: homonym },
-      { title: pick(TITLES.gender_female, locale), items: genderFemale },
-      { title: pick(TITLES.gender_male, locale), items: genderMale },
-      { title: pick(TITLES.abbreviation_long, locale), items: abbrevLong },
-      { title: pick(TITLES.abbreviation_short, locale), items: abbrevShort },
-      { title: pick(TITLES.compound_parts, locale), items: compoundParts },
-      { title: pick(TITLES.compound_used_in, locale), items: compoundUsedIn },
-    ] as RelationRowSpec[]
+      { key: "synonyms", title: pick(TITLES.synonyms, locale), items: synonyms },
+      { key: "antonyms", title: pick(TITLES.antonyms, locale), items: antonyms },
+      { key: "family", title: pick(TITLES.family, locale), items: family },
+      { key: "watch", title: pick(TITLES.watch, locale), items: watch, tone: "watch" as const },
+      { key: "homonym", title: pick(TITLES.homonym, locale), items: homonym },
+      { key: "gender_f", title: pick(TITLES.gender_female, locale), items: genderFemale },
+      { key: "gender_m", title: pick(TITLES.gender_male, locale), items: genderMale },
+      { key: "abbrev_long", title: pick(TITLES.abbreviation_long, locale), items: abbrevLong },
+      { key: "abbrev_short", title: pick(TITLES.abbreviation_short, locale), items: abbrevShort },
+      { key: "compound_parts", title: pick(TITLES.compound_parts, locale), items: compoundParts },
+      { key: "compound_used_in", title: pick(TITLES.compound_used_in, locale), items: compoundUsedIn },
+    ] as Row[]
   ).filter((r) => r.items.length > 0);
 
   if (rows.length === 0) return null;
 
   return (
     <section
-      aria-label={SECTION_LABEL[locale]}
-      className={clsx("flex flex-col gap-3", className)}
+      aria-label={pick(TITLES.section, locale)}
+      className={clsx("rounded-[20px] p-5 sm:p-6", className)}
+      style={{
+        background: "var(--surface-card)",
+        border: "1px solid var(--border)",
+      }}
     >
-      <div
-        className="font-sans font-semibold text-[11px] uppercase text-fg-faint m-0"
-        style={{ letterSpacing: "0.5px" }}
-      >
-        {SECTION_LABEL[locale]}
-      </div>
+      <h2 className="font-sans font-bold text-[18px] sm:text-[20px] text-fg m-0">
+        {pick(TITLES.section, locale)}
+      </h2>
 
-      <div
-        className="flex flex-col rounded-2xl overflow-hidden"
-        style={{
-          background: "var(--surface-card)",
-          border: "1px solid var(--border)",
-        }}
-      >
-        {rows.map((row, i) => (
+      <div className="mt-4 flex flex-col gap-5">
+        {rows.map((row) => (
           <RelationRow
-            key={row.title}
+            key={row.key}
             title={row.title}
             items={row.items}
             locale={locale}
             hrefPrefix={hrefPrefix}
             tone={row.tone}
-            isFirst={i === 0}
           />
         ))}
       </div>
@@ -191,132 +166,108 @@ function RelationRow({
   locale,
   hrefPrefix,
   tone,
-  isFirst,
 }: {
   title: string;
   items: WordRelation[];
   locale: DictLocale;
   hrefPrefix: string;
   tone?: "watch";
-  isFirst: boolean;
 }) {
-  const watchBg =
-    tone === "watch"
-      ? "color-mix(in srgb, var(--article-die) 5%, transparent)"
-      : undefined;
+  const notedItems = items.filter((it) => noteFor(it, locale));
+
   return (
-    <div
-      className="flex flex-col sm:flex-row gap-2 sm:gap-4 p-4"
-      style={{
-        background: watchBg,
-        borderTop: isFirst ? undefined : "1px solid var(--border)",
-      }}
-    >
-      <div
-        className="font-sans text-[12px] uppercase text-fg-faint shrink-0 sm:w-32 pt-1"
-        style={{ letterSpacing: "0.4px" }}
-      >
-        {title}
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center gap-1.5">
+        {tone === "watch" ? <WarningTriangle /> : null}
+        <div
+          className="font-sans text-[11px] uppercase text-fg-faint"
+          style={{ letterSpacing: "0.6px" }}
+        >
+          {title}
+        </div>
       </div>
-      <div className="flex flex-wrap gap-x-2 gap-y-3 min-w-0 flex-1">
+
+      <div className="flex flex-wrap gap-2">
         {items.map((it) => (
           <RelationChip
             key={`${it.relation}-${it.slug}`}
             item={it}
-            locale={locale}
             hrefPrefix={hrefPrefix}
-            tone={tone}
           />
         ))}
       </div>
-    </div>
-  );
-}
 
-function RelationChip({
-  item,
-  locale,
-  hrefPrefix,
-  tone,
-}: {
-  item: WordRelation;
-  locale: DictLocale;
-  hrefPrefix: string;
-  tone?: "watch";
-}) {
-  const note = locale === "tr" ? item.note?.tr : item.note?.en;
-  const href = `${hrefPrefix}/${item.slug}`;
-  // Noun chips show their article in the article color, matching
-  // the WordCard rule. Other types render in `fg` default.
-  const article = detectArticle(item);
-  const articleColor = article ? ARTICLE_COLOR[article] : null;
-
-  return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <Link
-        href={href}
-        className={clsx(
-          "inline-flex items-baseline gap-1.5 px-3 py-1.5 rounded-full no-underline",
-          "font-sans text-[14px] text-fg",
-          "transition-colors",
-        )}
-        style={{
-          background:
-            tone === "watch"
-              ? "color-mix(in srgb, var(--article-die) 10%, var(--surface-sunk))"
-              : "var(--surface-sunk)",
-          border:
-            tone === "watch"
-              ? "1px solid color-mix(in srgb, var(--article-die) 25%, transparent)"
-              : "1px solid var(--border)",
-        }}
-      >
-        {article ? (
-          <span
-            className="font-sans font-bold text-[13px] leading-none"
-            style={{ color: articleColor ?? "var(--fg)" }}
-          >
-            {article}
-          </span>
-        ) : null}
-        <span className="font-sans font-semibold text-[14px] leading-none">
-          {item.german}
-        </span>
-        <span
-          className="font-sans text-[10px] uppercase text-fg-faint leading-none"
-          style={{ letterSpacing: "0.4px" }}
-        >
-          {item.level}
-        </span>
-      </Link>
-      {note ? (
-        <div
-          className="font-sans text-[12px] text-fg-muted leading-snug pl-1 pr-2"
-          style={{ maxWidth: "48ch" }}
-        >
-          {note}
+      {notedItems.length > 0 ? (
+        <div className="flex flex-col gap-1.5 mt-1">
+          {notedItems.map((it) => (
+            <p
+              key={`note-${it.relation}-${it.slug}`}
+              className="font-sans text-[14px] text-fg-muted leading-snug m-0"
+            >
+              <span className="font-semibold text-fg">{it.german}</span>
+              <span className="text-fg-faint"> — </span>
+              {noteFor(it, locale)}
+            </p>
+          ))}
         </div>
       ) : null}
     </div>
   );
 }
 
-/** Pick an article for noun chips when we have it in the translation
- *  string (common formatting in GenauApp). We do not have the raw
- *  `article` column on the RPC result, so this is a conservative
- *  detector; nouns without a detectable article render as plain. */
-function detectArticle(item: WordRelation): "der" | "die" | "das" | null {
-  if (item.type !== "noun") return null;
-  // Translation strings sometimes start with "der/die/das X"; the RPC
-  // itself doesn't return the article. We pull it from the DE word if
-  // the entry includes it ("der Mann" style). Most entries ship bare
-  // headwords, so this is a soft best-effort.
-  const parts = item.german.split(/\s+/);
-  if (parts.length >= 2) {
-    const head = parts[0].toLowerCase();
-    if (head === "der" || head === "die" || head === "das") return head;
-  }
-  return null;
+function RelationChip({
+  item,
+  hrefPrefix,
+}: {
+  item: WordRelation;
+  hrefPrefix: string;
+}) {
+  const href = `${hrefPrefix}/${item.slug}`;
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-baseline gap-2 px-3.5 py-1.5 rounded-full no-underline transition-colors"
+      style={{
+        background: "var(--surface-card)",
+        border: "1px solid var(--border)",
+        color: "var(--fg)",
+      }}
+    >
+      <span className="font-sans font-semibold text-[15px] leading-none">
+        {item.german}
+      </span>
+      <span
+        className="font-sans text-[11px] uppercase text-fg-faint leading-none"
+        style={{ letterSpacing: "0.5px" }}
+      >
+        {item.level}
+      </span>
+    </Link>
+  );
+}
+
+function WarningTriangle() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="w-3.5 h-3.5 text-fg-faint shrink-0"
+      aria-hidden
+    >
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
+
+function noteFor(item: WordRelation, locale: DictLocale): string | undefined {
+  const value = locale === "tr" ? item.note?.tr : item.note?.en;
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
 function pick<T extends { en: string; tr: string }>(
