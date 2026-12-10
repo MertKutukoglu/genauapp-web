@@ -33,16 +33,32 @@ type FilterKey =
 interface FilterSpec {
   key: FilterKey;
   label: { tr: string; en: string };
+  /** Chip tint. `null` for the neutral "All" chip. Everything else
+   *  reuses the same semantic colours the WordCard grammar pills
+   *  use (CASE_TAG_MAP in data.ts + HILFSVERB_COLOR), so a reader
+   *  who already learned "amber = separable, accent/red =
+   *  irregular" on a verb page finds the same palette on the hub. */
+  color: string | null;
 }
 
+// Semantic palette, mirrored from the WordCard TAG_COLOR map so
+// the filter rail reads as the same vocabulary a reader already
+// built on the individual verb pages.
+const TAG_OK = "#22C55E"; // Regular (green)
+const TAG_DANGER = "var(--accent)"; // Irregular (red/accent)
+const TAG_WARN = "#E8A838"; // Separable (amber)
+const TAG_INFO = "#7C3AED"; // Modal (purple)
+const AUX_HABEN = "#14B8A6"; // Hilfsverb haben (teal)
+const AUX_SEIN = "#E8A838"; // Hilfsverb sein (amber)
+
 const FILTERS: FilterSpec[] = [
-  { key: "all", label: { tr: "Tümü", en: "All" } },
-  { key: "regular", label: { tr: "Kurallı", en: "Regular" } },
-  { key: "irregular", label: { tr: "Kuralsız", en: "Irregular" } },
-  { key: "separable", label: { tr: "Ayrılabilir", en: "Separable" } },
-  { key: "modal", label: { tr: "Modal", en: "Modal" } },
-  { key: "aux-haben", label: { tr: "+ haben", en: "+ haben" } },
-  { key: "aux-sein", label: { tr: "+ sein", en: "+ sein" } },
+  { key: "all", label: { tr: "Tümü", en: "All" }, color: null },
+  { key: "regular", label: { tr: "Kurallı", en: "Regular" }, color: TAG_OK },
+  { key: "irregular", label: { tr: "Kuralsız", en: "Irregular" }, color: TAG_DANGER },
+  { key: "separable", label: { tr: "Ayrılabilir", en: "Separable" }, color: TAG_WARN },
+  { key: "modal", label: { tr: "Modal", en: "Modal" }, color: TAG_INFO },
+  { key: "aux-haben", label: { tr: "+ haben", en: "+ haben" }, color: AUX_HABEN },
+  { key: "aux-sein", label: { tr: "+ sein", en: "+ sein" }, color: AUX_SEIN },
 ];
 
 function entryMatches(entry: DictionaryEntry, filter: FilterKey): boolean {
@@ -84,6 +100,40 @@ export function VerbHub({ entries, locale, hrefPrefix }: VerbHubProps) {
       >
         {FILTERS.map((f) => {
           const selected = f.key === active;
+          const color = f.color;
+          // Neutral "All" chip keeps the invert-on-select pattern
+          // (dark fg background when active). Semantic chips tint
+          // with their own colour: a soft 10% fill + 30% border +
+          // coloured text when inactive, a strong coloured fill +
+          // card-colour text when active. Same vocabulary the
+          // WordCard grammar pills use.
+          const style: React.CSSProperties = color
+            ? selected
+              ? {
+                  color: "var(--surface-card)",
+                  background: color,
+                  border: `1px solid ${color}`,
+                  letterSpacing: "0.3px",
+                }
+              : {
+                  color,
+                  background: `color-mix(in srgb, ${color} 10%, transparent)`,
+                  border: `1px solid color-mix(in srgb, ${color} 30%, transparent)`,
+                  letterSpacing: "0.3px",
+                }
+            : selected
+              ? {
+                  color: "var(--surface-card)",
+                  background: "var(--fg)",
+                  border: "1px solid var(--fg)",
+                  letterSpacing: "0.3px",
+                }
+              : {
+                  color: "var(--fg-muted)",
+                  background: "transparent",
+                  border: "1px solid var(--border)",
+                  letterSpacing: "0.3px",
+                };
           return (
             <button
               key={f.key}
@@ -92,16 +142,7 @@ export function VerbHub({ entries, locale, hrefPrefix }: VerbHubProps) {
               aria-selected={selected}
               onClick={() => setActive(f.key)}
               className="shrink-0 inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
-              style={{
-                color: selected
-                  ? "var(--surface-card)"
-                  : "var(--fg-muted)",
-                background: selected ? "var(--fg)" : "transparent",
-                border: selected
-                  ? "1px solid var(--fg)"
-                  : "1px solid var(--border)",
-                letterSpacing: "0.3px",
-              }}
+              style={style}
             >
               {locale === "tr" ? f.label.tr : f.label.en}
             </button>
@@ -139,6 +180,16 @@ const HILFSVERB_COLOR = {
   haben: "#14B8A6",
   sein: "#E8A838",
 } as const;
+
+// Mirrors WordCard's TAG_COLOR so a reader who learned the
+// palette on a verb page sees the same colours on the hub cards.
+const TAG_TONE_COLOR: Record<string, string> = {
+  ok: TAG_OK,
+  warn: TAG_WARN,
+  danger: TAG_DANGER,
+  info: TAG_INFO,
+  neutral: "var(--fg-muted)",
+};
 
 function VerbHubCard({
   entry,
@@ -203,20 +254,23 @@ function VerbHubCard({
 
       {shownTags.length > 0 ? (
         <div className="flex flex-wrap gap-1 mt-0.5">
-          {shownTags.map((t) => (
-            <span
-              key={t.key}
-              className="font-sans font-semibold text-[11px] px-2 py-0.5 rounded-full"
-              style={{
-                color: "var(--fg-muted)",
-                background: "var(--surface-sunk)",
-                border: "1px solid var(--border)",
-                letterSpacing: "0.3px",
-              }}
-            >
-              {locale === "tr" ? t.label.tr : t.label.en}
-            </span>
-          ))}
+          {shownTags.map((t) => {
+            const color = TAG_TONE_COLOR[t.tone] ?? TAG_TONE_COLOR.neutral;
+            return (
+              <span
+                key={t.key}
+                className="font-sans font-semibold text-[11px] px-2 py-0.5 rounded-full"
+                style={{
+                  color,
+                  background: `color-mix(in srgb, ${color} 10%, transparent)`,
+                  border: `1px solid color-mix(in srgb, ${color} 30%, transparent)`,
+                  letterSpacing: "0.3px",
+                }}
+              >
+                {locale === "tr" ? t.label.tr : t.label.en}
+              </span>
+            );
+          })}
         </div>
       ) : null}
 
