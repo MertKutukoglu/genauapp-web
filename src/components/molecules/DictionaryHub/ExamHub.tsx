@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { clsx } from "@/lib/utils/clsx";
+import { trackDict } from "@/lib/analytics/dict";
 import type {
   DictionaryEntry,
   DictLocale,
@@ -52,9 +53,11 @@ export interface ExamHubProps {
   entries: DictionaryEntry[];
   locale: DictLocale;
   hrefPrefix: string;
+  /** Hub slug for analytics, e.g. "dtz", "telc-b1". */
+  hubSlug: string;
 }
 
-export function ExamHub({ entries, locale, hrefPrefix }: ExamHubProps) {
+export function ExamHub({ entries, locale, hrefPrefix, hubSlug }: ExamHubProps) {
   const [active, setActive] = React.useState<FilterKey>("all");
 
   // Pre-count per type so each filter chip can show its own tally
@@ -112,7 +115,17 @@ export function ExamHub({ entries, locale, hrefPrefix }: ExamHubProps) {
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setActive(f.key)}
+              onClick={() => {
+                setActive(f.key);
+                if (f.key !== active) {
+                  trackDict("dict_hub_filter_changed", {
+                    hub_slug: hubSlug,
+                    filter_key: f.key,
+                    visible_count: counts[f.key],
+                    locale,
+                  });
+                }
+              }}
               className="shrink-0 inline-flex items-center gap-1.5 justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
               style={style}
             >
@@ -136,12 +149,23 @@ export function ExamHub({ entries, locale, hrefPrefix }: ExamHubProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {visible.map((entry) => (
+          {visible.map((entry, i) => (
             <ExamHubCard
               key={entry.slug}
               entry={entry}
               locale={locale}
               hrefPrefix={hrefPrefix}
+              onClick={() =>
+                trackDict("dict_hub_word_clicked", {
+                  hub_slug: hubSlug,
+                  slug: entry.slug,
+                  position: i,
+                  filter_active: active !== "all",
+                  filter_key: active,
+                  word_type: entry.type,
+                  locale,
+                })
+              }
             />
           ))}
         </div>
@@ -177,10 +201,12 @@ function ExamHubCard({
   entry,
   locale,
   hrefPrefix,
+  onClick,
 }: {
   entry: DictionaryEntry;
   locale: DictLocale;
   hrefPrefix: string;
+  onClick?: () => void;
 }) {
   const translation =
     locale === "tr"
@@ -190,6 +216,7 @@ function ExamHubCard({
   return (
     <Link
       href={`${hrefPrefix}/${entry.slug}`}
+      onClick={onClick}
       className={clsx(
         "flex flex-col gap-1.5 rounded-xl p-3.5 no-underline transition-all",
         "border border-[color:var(--border)] bg-[color:var(--surface-card)]",

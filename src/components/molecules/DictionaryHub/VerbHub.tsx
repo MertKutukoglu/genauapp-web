@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { clsx } from "@/lib/utils/clsx";
+import { trackDict } from "@/lib/analytics/dict";
 import type { DictionaryEntry } from "@/components/molecules/Dictionary/types";
 import type { DictLocale } from "@/components/molecules/Dictionary/types";
 
@@ -81,9 +82,11 @@ export interface VerbHubProps {
   entries: DictionaryEntry[];
   locale: DictLocale;
   hrefPrefix: string;
+  /** Hub slug for analytics, e.g. "verbs-a1". */
+  hubSlug: string;
 }
 
-export function VerbHub({ entries, locale, hrefPrefix }: VerbHubProps) {
+export function VerbHub({ entries, locale, hrefPrefix, hubSlug }: VerbHubProps) {
   const [active, setActive] = React.useState<FilterKey>("all");
   const visible = React.useMemo(
     () => entries.filter((e) => entryMatches(e, active)),
@@ -140,7 +143,20 @@ export function VerbHub({ entries, locale, hrefPrefix }: VerbHubProps) {
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setActive(f.key)}
+              onClick={() => {
+                setActive(f.key);
+                if (f.key !== active) {
+                  const nextVisible = entries.filter((e) =>
+                    entryMatches(e, f.key),
+                  ).length;
+                  trackDict("dict_hub_filter_changed", {
+                    hub_slug: hubSlug,
+                    filter_key: f.key,
+                    visible_count: nextVisible,
+                    locale,
+                  });
+                }
+              }}
               className="shrink-0 inline-flex items-center justify-center px-3 py-1 rounded-full font-sans font-semibold text-[12px] transition-colors"
               style={style}
             >
@@ -158,12 +174,22 @@ export function VerbHub({ entries, locale, hrefPrefix }: VerbHubProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {visible.map((entry) => (
+          {visible.map((entry, i) => (
             <VerbHubCard
               key={entry.slug}
               entry={entry}
               locale={locale}
               hrefPrefix={hrefPrefix}
+              onClick={() =>
+                trackDict("dict_hub_word_clicked", {
+                  hub_slug: hubSlug,
+                  slug: entry.slug,
+                  position: i,
+                  filter_active: active !== "all",
+                  filter_key: active,
+                  locale,
+                })
+              }
             />
           ))}
         </div>
@@ -195,10 +221,12 @@ function VerbHubCard({
   entry,
   locale,
   hrefPrefix,
+  onClick,
 }: {
   entry: DictionaryEntry;
   locale: DictLocale;
   hrefPrefix: string;
+  onClick?: () => void;
 }) {
   const v = entry.verb;
   const translation =
@@ -227,6 +255,7 @@ function VerbHubCard({
   return (
     <Link
       href={`${hrefPrefix}/${entry.slug}`}
+      onClick={onClick}
       className={clsx(
         "flex flex-col gap-1.5 rounded-xl p-3.5 no-underline transition-all",
         "border border-[color:var(--border)] bg-[color:var(--surface-card)]",

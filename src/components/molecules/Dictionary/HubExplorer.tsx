@@ -1,7 +1,7 @@
 import * as React from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { clsx } from "@/lib/utils/clsx";
+import { HubExplorerLink } from "./HubExplorerLink";
 import type { DictLocale } from "./types";
 import type { HubCounts } from "@/lib/dictionary/data";
 
@@ -267,6 +267,9 @@ export function HubExplorer({
                 meta={`${count} ${unit}`}
                 image={c.image}
                 imageAlt={locale === "tr" ? c.imageAlt.tr : c.imageAlt.en}
+                section="cefr"
+                hubSlug={`${c.type}s-${c.level.toLowerCase()}`}
+                locale={locale}
               />
             );
           })}
@@ -294,6 +297,9 @@ export function HubExplorer({
                 meta={`${count} ${unit}`}
                 image={c.image}
                 imageAlt={locale === "tr" ? c.imageAlt.tr : c.imageAlt.en}
+                section="exam"
+                hubSlug={c.slug}
+                locale={locale}
               />
             );
           })}
@@ -314,6 +320,9 @@ function HubCard({
   meta,
   image,
   imageAlt,
+  section,
+  hubSlug,
+  locale,
 }: {
   href: string;
   title: string;
@@ -321,10 +330,16 @@ function HubCard({
   meta: string;
   image: string;
   imageAlt: string;
+  section: "cefr" | "exam";
+  hubSlug: string;
+  locale: DictLocale;
 }) {
   return (
-    <Link
+    <HubExplorerLink
       href={href}
+      section={section}
+      hubSlug={hubSlug}
+      locale={locale}
       className={clsx(
         "group flex items-center gap-3 rounded-xl p-3 no-underline transition-all",
         "border border-[color:var(--border)] bg-[color:var(--surface-card)]",
@@ -368,6 +383,6 @@ function HubCard({
       >
         →
       </span>
-    </Link>
+    </HubExplorerLink>
   );
 }

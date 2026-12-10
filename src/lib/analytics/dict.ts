@@ -46,7 +46,31 @@ export type DictEvent =
   /** iOS app banner (DictAppBanner) click. Tracks surface
    *  (word-page / hub / exam-hub / landing) so we can see which
    *  dictionary surface converts best to an App Store visit. */
-  | "dict_app_banner_clicked";
+  | "dict_app_banner_clicked"
+  /** A hub page mounted. Fires once per visit regardless of how the
+   *  user got there (organic, HubExplorer card, cross-link rail).
+   *  `hub_kind` is "cefr" for the A1/A2 type+level hubs and "exam"
+   *  for DTZ / telc / Goethe. `hub_slug` is the stable slug used in
+   *  the URL ("verbs-a1", "dtz", ...), so a single PostHog breakdown
+   *  shows every hub as one bar. */
+  | "dict_hub_viewed"
+  /** The client-side filter rail on a hub was clicked. `filter_key`
+   *  is the chip key (e.g. "aux-sein", "der", "irregular"), not the
+   *  translated label. `visible_count` is the count AFTER the
+   *  filter is applied, so the funnel can see 'opened hub, filtered
+   *  to irregulars, saw 23 cards, clicked one'. */
+  | "dict_hub_filter_changed"
+  /** A word card inside a hub grid was clicked. `position` is
+   *  0-indexed within the CURRENTLY VISIBLE list (post-filter), so
+   *  'everybody clicks position 0' and 'nobody scrolls past 5' are
+   *  clean signals. `filter_active` is false only when the "all"
+   *  chip is selected. */
+  | "dict_hub_word_clicked"
+  /** A card in the HubExplorer on the dictionary landing was
+   *  clicked. `section` is "cefr" for the By-level section and
+   *  "exam" for the Exam-prep section; `hub_slug` matches
+   *  dict_hub_viewed. */
+  | "dict_hub_explorer_card_clicked";
 
 export function trackDict(
   event: DictEvent,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { VerbHub } from "@/components/molecules/DictionaryHub";
+import { VerbHub, DictHubViewTracker } from "@/components/molecules/DictionaryHub";
 import { DictAppBanner } from "@/components/molecules/Dictionary";
 import { getEntriesByTypeAndLevel } from "@/lib/dictionary/data";
 import { buildDictHubJsonLd } from "@/lib/seo/dictHubJsonLd";
@@ -105,7 +105,8 @@ export default async function A2VerbsHubPage() {
             </p>
           </section>
 
-          <VerbHub entries={entries} locale="tr" hrefPrefix={WORD_PREFIX} />
+          <DictHubViewTracker hubKind="cefr" hubSlug="verbs-a2" locale="tr" entriesCount={entries.length} level="A2" wordType="verb" />
+          <VerbHub entries={entries} locale="tr" hrefPrefix={WORD_PREFIX} hubSlug="verbs-a2" />
 
           <section
             className="rounded-2xl p-4 sm:p-5 mt-8"

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExamHub } from "@/components/molecules/DictionaryHub";
+import { ExamHub, DictHubViewTracker } from "@/components/molecules/DictionaryHub";
 import { DictAppBanner } from "@/components/molecules/Dictionary";
 import { getEntriesByLevels } from "@/lib/dictionary/data";
 import { buildDictHubJsonLd } from "@/lib/seo/dictHubJsonLd";
@@ -99,7 +99,8 @@ export default async function GoetheA1HubPage() {
             </p>
           </section>
 
-          <ExamHub entries={entries} locale="en" hrefPrefix={WORD_PREFIX} />
+          <DictHubViewTracker hubKind="exam" hubSlug="goethe-a1" locale="en" entriesCount={entries.length} />
+          <ExamHub entries={entries} locale="en" hrefPrefix={WORD_PREFIX} hubSlug="goethe-a1" />
 
           <section
             className="rounded-2xl p-4 sm:p-5 mt-8"

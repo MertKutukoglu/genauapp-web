@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdjectiveHub } from "@/components/molecules/DictionaryHub";
+import { AdjectiveHub, DictHubViewTracker } from "@/components/molecules/DictionaryHub";
 import { DictAppBanner } from "@/components/molecules/Dictionary";
 import { getEntriesByTypeAndLevel } from "@/lib/dictionary/data";
 import { buildDictHubJsonLd } from "@/lib/seo/dictHubJsonLd";
@@ -100,7 +100,8 @@ export default async function A1AdjectivesHubPage() {
             </p>
           </section>
 
-          <AdjectiveHub entries={entries} locale="en" hrefPrefix={WORD_PREFIX} />
+          <DictHubViewTracker hubKind="cefr" hubSlug="adjectives-a1" locale="en" entriesCount={entries.length} level="A1" wordType="adjective" />
+          <AdjectiveHub entries={entries} locale="en" hrefPrefix={WORD_PREFIX} hubSlug="adjectives-a1" />
 
           <section
             className="rounded-2xl p-4 sm:p-5 mt-8"
