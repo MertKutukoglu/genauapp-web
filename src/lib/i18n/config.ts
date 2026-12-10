@@ -75,6 +75,7 @@ export const EN_TO_TR_PATH: Record<string, string> = {
   // each landing goes live; prefix swaps can't handle this because
   // the type segment itself translates between locales.
   "/dictionary/verbs/a1": "/tr/sozluk/fiiller/a1",
+  "/dictionary/verbs/a2": "/tr/sozluk/fiiller/a2",
   "/impressum": "/tr/kunye",
   "/datenschutz": "/tr/gizlilik",
   "/cookie-policy": "/tr/cerezler",

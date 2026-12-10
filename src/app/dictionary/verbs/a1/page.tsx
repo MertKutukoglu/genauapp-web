@@ -141,6 +141,16 @@ export default async function A1VerbsHubPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
+                href="/dictionary/verbs/a2"
+                className="inline-flex items-center gap-1.5 font-sans font-semibold text-[13px] px-3 py-1.5 rounded-full no-underline text-fg"
+                style={{
+                  background: "var(--surface-card)",
+                  border: "1px solid var(--border)",
+                }}
+              >
+                A2 verbs
+              </Link>
+              <Link
                 href="/dictionary"
                 className="inline-flex items-center gap-1.5 font-sans font-semibold text-[13px] px-3 py-1.5 rounded-full no-underline text-fg"
                 style={{
