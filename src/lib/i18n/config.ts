@@ -70,6 +70,11 @@ export const EN_TO_TR_PATH: Record<string, string> = {
   "/blog/visual-german-articles": "/tr/blog/gorsel-almanca-artikel",
   "/blog/spaced-repetition-done-honestly": "/tr/blog/aralikli-tekrar",
   "/dictionary": "/tr/sozluk",
+  // Dictionary hub pages: curated subsets by type + CEFR level.
+  // EN "verbs" ↔ TR "fiiller" etc. Add one entry per hub pair as
+  // each landing goes live; prefix swaps can't handle this because
+  // the type segment itself translates between locales.
+  "/dictionary/verbs/a1": "/tr/sozluk/fiiller/a1",
   "/impressum": "/tr/kunye",
   "/datenschutz": "/tr/gizlilik",
   "/cookie-policy": "/tr/cerezler",
