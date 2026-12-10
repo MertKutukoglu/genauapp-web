@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getReverseLookup } from "@/lib/dictionary/data";
+import {
+  WordCard,
+  GrammarInfoDisclosure,
+  DictAppBanner,
+  DictWordViewTracker,
+} from "@/components/molecules/Dictionary";
+import {
+  getEntryBySlug,
+  getRelations,
+  getReverseLookup,
+} from "@/lib/dictionary/data";
 import { buildReverseMeta } from "@/lib/seo/dictReverseMeta";
 
 /**
@@ -13,11 +23,14 @@ import { buildReverseMeta } from "@/lib/seo/dictReverseMeta";
  * term, normalized through `dict_slugify` (same rule as the GIN
  * index), e.g. "boşanmış" -> "bosanmis".
  *
- * Match count branches identically to the EN surface:
+ * Shape by match count:
  *   0  -> 404.
- *   1  -> single-word page.
- *   N  -> list page, several German words with their own gloss
- *         context and a link each to the canonical entry.
+ *   1  -> full word page under a reverse-direction intro. Same
+ *         WordCard + GrammarInfoDisclosure the canonical German
+ *         page shows, so the reader sees conjugation / declension
+ *         / examples without another click.
+ *   N  -> list page. Each German sense gets its own card with
+ *         gloss context, linking to the full entry.
  *
  * Canonical: self. This page serves a TR query, not a translation
  * of /dictionary/<de-slug>, and must stay indexed on its own.
@@ -75,8 +88,82 @@ export default async function TrNedirPage({
   const matches = await getReverseLookup("tr", slug);
   if (matches.length === 0) notFound();
 
-  const { h1 } = buildReverseMeta(slug, "tr", matches);
   const term = slug.replace(/-/g, " ");
+
+  if (matches.length === 1) {
+    const match = matches[0];
+    const [entry, relations] = await Promise.all([
+      getEntryBySlug(match.slug),
+      getRelations(match.german, match.type, "tr"),
+    ]);
+    if (!entry) notFound();
+
+    return (
+      <>
+        <DictWordViewTracker
+          slug={entry.slug}
+          type={entry.type}
+          level={entry.level}
+          locale="tr"
+        />
+        <main className="min-h-screen pb-24">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 flex-wrap font-sans text-[12px] text-fg-faint mb-3"
+              style={{ letterSpacing: "0.4px" }}
+            >
+              <Link
+                href="/tr/sozluk"
+                className="uppercase no-underline hover:text-fg transition-colors"
+              >
+                Sözlük
+              </Link>
+              <span aria-hidden>·</span>
+              <span className="uppercase">Türkçe → Almanca</span>
+              <span aria-hidden>·</span>
+              <span className="uppercase text-fg-muted">{term}</span>
+            </nav>
+
+            <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
+              {term} Almanca ne demek: {entry.german}
+            </h1>
+            <p className="font-sans text-[15px] text-fg-muted mt-3 mb-6 leading-relaxed">
+              <strong className="text-fg">{term}</strong> Almancada{" "}
+              <strong className="text-fg">{entry.german}</strong> olarak
+              karşılanır. {entry.level} seviyesinde {typeArticle(entry.type)}.
+              Çekim, deklinasyon, örnek cümleler ve dilbilgisi notları aşağıda.
+            </p>
+
+            <div className="mt-2 flex flex-col gap-5">
+              <WordCard entry={entry} locale="tr" />
+              <GrammarInfoDisclosure
+                entry={entry}
+                locale="tr"
+                relations={relations}
+                hrefPrefix="/tr/sozluk"
+              />
+            </div>
+
+            <div className="mt-6">
+              <DictAppBanner locale="tr" surface="word-page" />
+            </div>
+
+            <section className="mt-8">
+              <Link
+                href={`/tr/sozluk/${entry.slug}`}
+                className="font-sans text-[13px] text-fg-muted no-underline hover:text-fg transition-colors"
+              >
+                {entry.german} kaydını Almanca sözlükte gör →
+              </Link>
+            </section>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  const { h1 } = buildReverseMeta(slug, "tr", matches);
   const count = matches.length;
 
   return (
@@ -102,24 +189,11 @@ export default async function TrNedirPage({
         <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
           {h1}
         </h1>
-
         <p className="font-sans text-[15px] text-fg-muted mt-3 mb-6 leading-relaxed">
-          {count === 1 ? (
-            <>
-              <strong className="text-fg">{term}</strong> Almancada{" "}
-              <strong className="text-fg">{matches[0].german}</strong> olarak
-              karşılanır. {matches[0].level} seviyesinde {typeArticle(matches[0].type)}.
-              Aşağıdaki karta tıkla, tam kaydı aç: çekim veya deklinasyon,
-              örnek cümleler ve dilbilgisi notları.
-            </>
-          ) : (
-            <>
-              <strong className="text-fg">{term}</strong> kelimesinin bağlama
-              göre {count} farklı Almanca karşılığı var. Ne söylemek
-              istediğine uyan anlamı seç, her kart tam kayda bağlanıyor:
-              çekim, deklinasyon ve örnekler.
-            </>
-          )}
+          <strong className="text-fg">{term}</strong> kelimesinin bağlama
+          göre {count} farklı Almanca karşılığı var. Ne söylemek istediğine
+          uyan anlamı seç, her kart tam kayda bağlanıyor: çekim, deklinasyon
+          ve örnekler.
         </p>
 
         <section className="flex flex-col gap-2.5">
@@ -155,14 +229,9 @@ export default async function TrNedirPage({
           ))}
         </section>
 
-        <section className="mt-8">
-          <Link
-            href="/tr/sozluk"
-            className="font-sans text-[13px] text-fg-muted no-underline hover:text-fg transition-colors"
-          >
-            ← GenauApp Sözlük'e dön
-          </Link>
-        </section>
+        <div className="mt-6">
+          <DictAppBanner locale="tr" surface="word-page" />
+        </div>
       </div>
     </main>
   );
