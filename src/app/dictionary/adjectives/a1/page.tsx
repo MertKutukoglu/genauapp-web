@@ -73,6 +73,10 @@ export default async function A1AdjectivesHubPage() {
             <span className="uppercase text-fg-muted">A1</span>
           </nav>
 
+          <div className="mb-5">
+            <DictAppBanner locale="en" surface="hub" />
+          </div>
+
           <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
             A1 German adjectives
           </h1>
@@ -127,10 +131,6 @@ export default async function A1AdjectivesHubPage() {
               variants land later as the data arrives.
             </p>
           </section>
-
-          <div className="mt-8">
-            <DictAppBanner locale="en" surface="hub" />
-          </div>
 
           <section className="mt-6">
             <div

@@ -70,6 +70,10 @@ export default async function GoetheA1HubPage() {
             <span className="uppercase text-fg-muted">Goethe A1</span>
           </nav>
 
+          <div className="mb-5">
+            <DictAppBanner locale="tr" surface="exam-hub" />
+          </div>
+
           <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
             Goethe-Zertifikat A1 kelime listesi
           </h1>
@@ -130,10 +134,6 @@ export default async function GoetheA1HubPage() {
               cümlesinde kullanmak A1 için yeterli hazırlıktır.
             </p>
           </section>
-
-          <div className="mt-8">
-            <DictAppBanner locale="tr" surface="exam-hub" />
-          </div>
 
           <section className="mt-6">
             <div

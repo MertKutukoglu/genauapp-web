@@ -48,6 +48,10 @@ export default async function DictionaryLandingPage() {
   return (
     <main className="min-h-screen pb-24">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        <div className="mb-6">
+          <DictAppBanner locale="en" surface="landing" />
+        </div>
+
         <div className="mb-4">
           <h1
             className="font-sans font-semibold text-[12px] uppercase text-fg-faint m-0"
@@ -86,7 +90,6 @@ export default async function DictionaryLandingPage() {
                 hrefPrefix="/dictionary"
               />
               <ComingSoonBanner locale="en" />
-              <DictAppBanner locale="en" surface="landing" />
             </div>
           }
         />

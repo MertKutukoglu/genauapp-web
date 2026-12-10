@@ -70,6 +70,10 @@ export default async function DTZHubPage() {
             <span className="uppercase text-fg-muted">DTZ</span>
           </nav>
 
+          <div className="mb-5">
+            <DictAppBanner locale="tr" surface="exam-hub" />
+          </div>
+
           <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
             DTZ kelime listesi
           </h1>
@@ -133,10 +137,6 @@ export default async function DTZHubPage() {
               performansını en çok artıran rutindir.
             </p>
           </section>
-
-          <div className="mt-8">
-            <DictAppBanner locale="tr" surface="exam-hub" />
-          </div>
 
           <section className="mt-6">
             <div

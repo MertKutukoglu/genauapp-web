@@ -6,6 +6,11 @@ import { Icon } from "@/components/atoms/Icon/Icon";
 import type { DictLocale } from "./types";
 import { trackDict } from "@/lib/analytics/dict";
 
+/* eslint-disable @next/next/no-img-element -- plain <img> here
+   avoids pulling next/image into a client banner that renders
+   a 56px icon on every dictionary surface; the PNG ships from
+   public/ and the browser caches it after the first fetch. */
+
 /**
  * DictAppBanner, cross-sell for the GenauApp Dictionary iOS app
  * from every substantial Dictionary surface on the web (word
@@ -61,21 +66,16 @@ export function DictAppBanner({
         border: "1px solid var(--border)",
       }}
     >
-      <div
-        aria-hidden
-        className="inline-flex items-center justify-center shrink-0 rounded-2xl"
+      <img
+        src="/images/dict-ios-icon.png"
+        alt={copy.iconAlt}
+        width={56}
+        height={56}
+        className="shrink-0 rounded-2xl"
         style={{
-          width: 56,
-          height: 56,
-          background:
-            "color-mix(in srgb, var(--accent) 10%, var(--surface-sunk))",
-          border:
-            "1px solid color-mix(in srgb, var(--accent) 25%, transparent)",
-          color: "var(--accent)",
+          border: "1px solid var(--border)",
         }}
-      >
-        <Icon name="genau-word-card" className="w-7 h-7" />
-      </div>
+      />
 
       <div className="flex flex-col min-w-0 flex-1">
         <span className="font-sans font-bold text-[15px] sm:text-[16px] text-fg leading-snug">
@@ -112,14 +112,18 @@ export function DictAppBanner({
 
 const COPY_TR = {
   aria: "GenauApp Sözlük iOS uygulaması",
+  iconAlt: "GenauApp Sözlük uygulama ikonu",
   title: "GenauApp Sözlük iOS'ta",
-  subtitle: "Almanca-Türkçe sözlük, ücretsiz, hesap gerekmez.",
+  subtitle:
+    "Kendi koleksiyonlarını oluştur, sesli telaffuz dinle, kamerayla Almanca metin tara. Ücretsiz, hesap yok.",
   cta: "App Store",
 };
 
 const COPY_EN = {
   aria: "GenauApp Dictionary iOS app",
+  iconAlt: "GenauApp Dictionary app icon",
   title: "GenauApp Dictionary on iOS",
-  subtitle: "German dictionary, free, no sign-up required.",
+  subtitle:
+    "Build your own collections, listen to native pronunciation, scan German text with your camera. Free, no sign-up.",
   cta: "App Store",
 };

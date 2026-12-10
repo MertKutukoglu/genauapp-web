@@ -70,6 +70,10 @@ export default async function GoetheB1HubPage() {
             <span className="uppercase text-fg-muted">Goethe B1</span>
           </nav>
 
+          <div className="mb-5">
+            <DictAppBanner locale="en" surface="exam-hub" />
+          </div>
+
           <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
             Goethe-Zertifikat B1 vocabulary list
           </h1>
@@ -131,10 +135,6 @@ export default async function GoetheB1HubPage() {
               prompts: what I do, how it's done in my country, pros and cons.
             </p>
           </section>
-
-          <div className="mt-8">
-            <DictAppBanner locale="en" surface="exam-hub" />
-          </div>
 
           <section className="mt-6">
             <div

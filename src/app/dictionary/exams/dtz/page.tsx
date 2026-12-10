@@ -70,6 +70,10 @@ export default async function DTZHubPage() {
             <span className="uppercase text-fg-muted">DTZ</span>
           </nav>
 
+          <div className="mb-5">
+            <DictAppBanner locale="en" surface="exam-hub" />
+          </div>
+
           <h1 className="font-sans font-bold text-[26px] sm:text-[32px] text-fg m-0 leading-tight">
             DTZ vocabulary list
           </h1>
@@ -130,10 +134,6 @@ export default async function DTZHubPage() {
               form in a sample sentence, is the routine that moves scores fastest.
             </p>
           </section>
-
-          <div className="mt-8">
-            <DictAppBanner locale="en" surface="exam-hub" />
-          </div>
 
           <section className="mt-6">
             <div
