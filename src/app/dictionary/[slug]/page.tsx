@@ -12,8 +12,8 @@ import {
   getRelations,
   getTopEntries,
 } from "@/lib/dictionary/data";
-import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 import { buildDictWordJsonLd } from "@/lib/seo/dictJsonLd";
+import { buildDictWordMeta } from "@/lib/seo/dictWordMeta";
 
 /**
  * /dictionary/[slug], the English dictionary word page.
@@ -52,17 +52,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const entry = await getEntryBySlug(slug);
   if (!entry) return { title: "Word not found | GenauApp Dictionary" };
+  const { title, description } = buildDictWordMeta({ entry, locale: "en" });
   const article = entry.noun?.article;
   const headline = article ? `${article} ${entry.german}` : entry.german;
-  const translation = entry.translations.english;
-  const typeLabel = pick(TYPE_LABEL[entry.type], "en");
+  const translation =
+    entry.translations.english ??
+    entry.translations.turkish ??
+    entry.german;
   return {
-    // The root layout's title template appends " · GenauApp"; keep
-    // that single occurrence and drop the duplicate here.
-    title: `${headline} · "${translation}" in German · ${typeLabel}`,
-    description: entry.noun
-      ? `${entry.german} (${article}, plural ${entry.noun.plural ?? "none"}) means "${translation}" in English. Article, declension and example sentences for every A1 to B2 level.`
-      : `${entry.german} means "${translation}" in English. ${typeLabel} grammar, conjugation and leveled example sentences.`,
+    // Root layout's title template appends " · GenauApp"; the
+    // builder deliberately omits the brand so there is no duplicate.
+    title,
+    description,
     alternates: {
       canonical: `/dictionary/${slug}`,
       languages: {
@@ -73,7 +74,7 @@ export async function generateMetadata({
     },
     openGraph: {
       title: `${headline} · ${translation}`,
-      description: `German dictionary entry for ${headline}. See article, declension, example sentences.`,
+      description,
       type: "article",
     },
   };

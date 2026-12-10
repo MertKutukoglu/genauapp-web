@@ -12,8 +12,8 @@ import {
   getRelations,
   getTopEntries,
 } from "@/lib/dictionary/data";
-import { TYPE_LABEL, pick } from "@/components/molecules/Dictionary/strings";
 import { buildDictWordJsonLd } from "@/lib/seo/dictJsonLd";
+import { buildDictWordMeta } from "@/lib/seo/dictWordMeta";
 
 /**
  * ISR cache lifetime, 24 hours. See /dictionary/[slug]/page.tsx for
@@ -42,16 +42,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const entry = await getEntryBySlug(slug);
   if (!entry) return { title: "Kelime bulunamadı | GenauApp Sözlük" };
+  const { title, description } = buildDictWordMeta({ entry, locale: "tr" });
   const article = entry.noun?.article;
   const headline = article ? `${article} ${entry.german}` : entry.german;
-  const translation = entry.translations.turkish;
-  const typeLabel = pick(TYPE_LABEL[entry.type], "tr");
+  const translation =
+    entry.translations.turkish ??
+    entry.translations.english ??
+    entry.german;
   return {
-    // Root layout appends " · GenauApp"; drop the duplicate here.
-    title: `${headline} · Almanca "${translation}" · ${typeLabel}`,
-    description: entry.noun
-      ? `${entry.german} (${article}, çoğulu ${entry.noun.plural ?? "yok"}) Türkçede "${translation}" demek. Artikel, çekim ve A1 ile B2 arası örnek cümleler.`
-      : `${entry.german} Türkçede "${translation}" demek. ${typeLabel} grameri, çekim ve seviyeli örnek cümleler.`,
+    // Root layout appends " · GenauApp"; the builder omits the brand
+    // so the two don't stack.
+    title,
+    description,
     alternates: {
       canonical: `/tr/sozluk/${slug}`,
       languages: {
@@ -62,7 +64,7 @@ export async function generateMetadata({
     },
     openGraph: {
       title: `${headline} · ${translation}`,
-      description: `${headline} için Almanca sözlük girdisi. Artikel, çekim ve örnek cümleler.`,
+      description,
       type: "article",
     },
   };
