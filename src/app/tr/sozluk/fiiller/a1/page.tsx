@@ -154,6 +154,16 @@ export default async function A1VerbsHubPage() {
                 A2 fiiller
               </Link>
               <Link
+                href="/tr/sozluk/isimler/a1"
+                className="inline-flex items-center gap-1.5 font-sans font-semibold text-[13px] px-3 py-1.5 rounded-full no-underline text-fg"
+                style={{
+                  background: "var(--surface-card)",
+                  border: "1px solid var(--border)",
+                }}
+              >
+                A1 isimler
+              </Link>
+              <Link
                 href="/tr/sozluk"
                 className="inline-flex items-center gap-1.5 font-sans font-semibold text-[13px] px-3 py-1.5 rounded-full no-underline text-fg"
                 style={{

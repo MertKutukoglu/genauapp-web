@@ -63,6 +63,12 @@ const STATIC_PAIRS: StaticPair[] = [
     priority: 0.8,
   },
   {
+    en: "/dictionary/nouns/a1",
+    tr: "/tr/sozluk/isimler/a1",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
     en: "/impressum",
     tr: "/tr/kunye",
     changeFrequency: "yearly",
