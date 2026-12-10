@@ -862,3 +862,84 @@ function buildTags(type: string, d: Record<string, unknown>): GrammarTag[] {
 
   return tags;
 }
+
+/* ---------------------------------------------------------------- *
+ *  Reverse-lookup (EN -> DE, TR -> DE)                             *
+ * ---------------------------------------------------------------- */
+
+/**
+ * One match row returned by the `dict_reverse_lookup` RPC.
+ *
+ * The RPC's own normalization (see
+ * GenauApp_Web_Reverse_Lookup_Brief.md) splits a multi-sense gloss
+ * ("fee / charge") into separate slugs, so a given reverse slug
+ * can match 1..N German entries. The route decides whether to
+ * render a single-word page (one row) or a list page (several
+ * rows). `gloss` is the raw translation string for that lang; keep
+ * parenthetical context in the UI, strip nothing.
+ */
+export interface ReverseLookupMatch {
+  slug: string;
+  german: string;
+  type: string;
+  level: string;
+  gloss: string | null;
+  frequency_rank: number | null;
+}
+
+/**
+ * Reverse-lookup for a single user-typed slug. Calls the
+ * `dict_reverse_lookup(p_lang, p_slug)` RPC, which does the gloss
+ * split + normalized match against the GIN index. Zero-row answer
+ * means the slug is not in our corpus; the caller should 404.
+ *
+ * Why RPC, not a direct table SELECT: the normalization rule lives
+ * inside `dict_slugify` in Postgres and the match uses an
+ * expression GIN index. Keeping the slug rule DB-side means the
+ * web and sitemap can't drift from the index.
+ */
+export async function getReverseLookup(
+  lang: "en" | "tr",
+  slug: string,
+): Promise<ReverseLookupMatch[]> {
+  const supabase = makeClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("dict_reverse_lookup", {
+    p_lang: lang,
+    p_slug: slug,
+  });
+  if (error || !data) return [];
+  return data as ReverseLookupMatch[];
+}
+
+/**
+ * One row of the `dict_reverse_slugs` RPC: a reverse slug, how
+ * many entries it matches, and the best (lowest) frequency_rank
+ * across those matches. `best_rank` is the field the sitemap uses
+ * to decide what to index first (phase 1: top N by best_rank +
+ * every slug with a GSC impression).
+ */
+export interface ReverseSlugRow {
+  slug: string;
+  entries: number;
+  best_rank: number | null;
+}
+
+/**
+ * Every reverse slug for one lang, with match count and the best
+ * frequency_rank. For sitemap generation only. ~8,300 rows per
+ * lang today, so hit this ONCE at build / ISR revalidate and cache
+ * the result; never per request (see Fast Origin Transfer post-
+ * mortem).
+ */
+export async function getReverseSlugs(
+  lang: "en" | "tr",
+): Promise<ReverseSlugRow[]> {
+  const supabase = makeClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("dict_reverse_slugs", {
+    p_lang: lang,
+  });
+  if (error || !data) return [];
+  return data as ReverseSlugRow[];
+}

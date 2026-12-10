@@ -79,7 +79,7 @@ function buildVerb(
   const praetIch = v.praeteritum?.find((r) => r.pronoun === "ich")?.form;
 
   if (locale === "tr") {
-    const title = `${german} çekimi: Präsens, Präteritum, Perfekt · Almanca ${level} Fiil`;
+    const title = `${german} ne demek: ${translation} · Almanca ${level} fiil çekimi (Präsens, Präteritum, Perfekt)`;
     const parts = [
       `${german}: Almanca fiilin tam çekimi.`,
       ich && er ? `Präsens: ich ${ich}, er/sie/es ${er}.` : "",
@@ -98,7 +98,7 @@ function buildVerb(
     return { title, description: parts };
   }
 
-  const title = `${german} conjugation: Präsens, Präteritum, Perfekt · German ${level} verb`;
+  const title = `${german} meaning: ${translation} · German ${level} verb conjugation (Präsens, Präteritum, Perfekt)`;
   const parts = [
     `${german}: full German verb conjugation.`,
     ich && er ? `Präsens: ich ${ich}, er/sie/es ${er}.` : "",
@@ -132,7 +132,7 @@ function buildNoun(
   const headword = `${article} ${german}`;
 
   if (locale === "tr") {
-    const title = `${headword} deklinasyon, çoğul, artikel · Almanca ${level} İsim`;
+    const title = `${headword} ne demek: ${translation} · Almanca ${level} isim (deklinasyon, çoğul, artikel)`;
     const parts = [
       `${german} (${article}) Almanca isminin tam deklinasyonu.`,
       `Nominativ, Akkusativ, Dativ, Genitiv tablosu.`,
@@ -146,7 +146,7 @@ function buildNoun(
     return { title, description: parts };
   }
 
-  const title = `${headword} declension, plural, article · German ${level} noun`;
+  const title = `${headword} meaning: ${translation} · German ${level} noun (declension, plural, article)`;
   const parts = [
     `${german} (${article}): full German noun declension.`,
     `Nominativ, Akkusativ, Dativ, Genitiv table.`,
@@ -174,7 +174,7 @@ function buildAdjective(
   const superlativ = a.superlativ;
 
   if (locale === "tr") {
-    const title = `${german} Komparativ, Superlativ, deklinasyon · Almanca ${level} Sıfat`;
+    const title = `${german} ne demek: ${translation} · Almanca ${level} sıfat (Komparativ, Superlativ, deklinasyon)`;
     const parts = [
       `${german} Almanca sıfatının karşılaştırma formları.`,
       komparativ ? `Komparativ: ${komparativ}.` : "",
@@ -188,7 +188,7 @@ function buildAdjective(
     return { title, description: parts };
   }
 
-  const title = `${german} comparative, superlative, declension · German ${level} adjective`;
+  const title = `${german} meaning: ${translation} · German ${level} adjective (comparative, superlative, declension)`;
   const parts = [
     `${german}: German adjective comparison.`,
     komparativ ? `Komparativ: ${komparativ}.` : "",

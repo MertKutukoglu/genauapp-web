@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BLOG_POSTS } from "@/content/blog/posts";
-import { getTopSlugs } from "@/lib/dictionary/data";
+import { getReverseSlugs, getTopSlugs } from "@/lib/dictionary/data";
 
 /**
  * sitemap.xml, the public surface we want indexed.
@@ -230,6 +230,51 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.55,
       alternates,
+    });
+  }
+
+  // Reverse-lookup pages (/en/<slug>, /tr/nedir/<slug>): Phase 1
+  // only submits the top N slugs by best_rank per lang, to stay
+  // clear of Google's scaled-content thresholds while we prove the
+  // format. Every other reverse slug stays reachable (route still
+  // renders) but is left out of the sitemap until GSC shows
+  // impressions on this batch. Lift REVERSE_PHASE1_CAP in stages
+  // (500 -> 1500 -> all) based on GSC signal.
+  //
+  // Reverse pages are NOT paired with DE word pages via hreflang:
+  // they answer a different query intent (/en/house and
+  // /dictionary/haus are different answers for different searches)
+  // and must each carry their own canonical, with no alternates
+  // mapping.
+  const REVERSE_PHASE1_CAP = 500;
+  const [enReverse, trReverse] = await Promise.all([
+    getReverseSlugs("en"),
+    getReverseSlugs("tr"),
+  ]);
+
+  const topEnReverse = enReverse
+    .filter((r) => r.best_rank !== null)
+    .sort((a, b) => (a.best_rank ?? 1e9) - (b.best_rank ?? 1e9))
+    .slice(0, REVERSE_PHASE1_CAP);
+  for (const row of topEnReverse) {
+    entries.push({
+      url: `${BASE}/en/${row.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.55,
+    });
+  }
+
+  const topTrReverse = trReverse
+    .filter((r) => r.best_rank !== null)
+    .sort((a, b) => (a.best_rank ?? 1e9) - (b.best_rank ?? 1e9))
+    .slice(0, REVERSE_PHASE1_CAP);
+  for (const row of topTrReverse) {
+    entries.push({
+      url: `${BASE}/tr/nedir/${row.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.55,
     });
   }
 
