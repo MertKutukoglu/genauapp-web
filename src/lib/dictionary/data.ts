@@ -194,6 +194,56 @@ export async function getTopEntries(limit = 6): Promise<DictionaryEntry[]> {
 }
 
 /**
+ * One-shot counts of published entries by (level, type). Powers
+ * the Hub Explorer on the dictionary landing: each hub card
+ * advertises how many words sit behind it, and we don't want ten
+ * round trips for that. Shape:
+ *   { A1: { verb: n, noun: n, adjective: n }, A2: {...}, B1: {...} }
+ * Missing combos default to 0.
+ */
+export type HubCounts = Record<
+  "A1" | "A2" | "B1",
+  { verb: number; noun: number; adjective: number }
+>;
+
+export async function getHubCounts(): Promise<HubCounts> {
+  const empty: HubCounts = {
+    A1: { verb: 0, noun: 0, adjective: 0 },
+    A2: { verb: 0, noun: 0, adjective: 0 },
+    B1: { verb: 0, noun: 0, adjective: 0 },
+  };
+  const supabase = makeClient();
+  if (!supabase) return empty;
+  // dict_entries is small per row; a count is a cheap scalar per
+  // level+type combo. Supabase's PostgREST doesn't expose GROUP BY
+  // directly, so we fire the nine counts in parallel; still one
+  // network round-trip in effect and no row payload.
+  const levels: Array<"A1" | "A2" | "B1"> = ["A1", "A2", "B1"];
+  const types: Array<"verb" | "noun" | "adjective"> = [
+    "verb",
+    "noun",
+    "adjective",
+  ];
+  const results = await Promise.all(
+    levels.flatMap((level) =>
+      types.map(async (type) => {
+        const { count } = await supabase
+          .from("dict_entries")
+          .select("slug", { count: "exact", head: true })
+          .eq("published", true)
+          .eq("level", level)
+          .eq("type", type);
+        return { level, type, count: count ?? 0 };
+      }),
+    ),
+  );
+  for (const r of results) {
+    empty[r.level][r.type] = r.count;
+  }
+  return empty;
+}
+
+/**
  * All published entries whose `level` is in the given set, ordered
  * by frequency. Powers the mixed-type exam hub pages
  * (/dictionary/exams/dtz, /exams/telc-b1, ...) where a wordlist

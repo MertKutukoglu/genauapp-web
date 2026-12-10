@@ -6,11 +6,13 @@ import {
   PopularList,
   ComingSoonBanner,
   DictAppBanner,
+  HubExplorer,
 } from "@/components/molecules/Dictionary";
 import {
   getTopEntries,
   getDictionaryStats,
   getWordOfTheDay,
+  getHubCounts,
 } from "@/lib/dictionary/data";
 
 export const metadata: Metadata = {
@@ -40,10 +42,11 @@ export default async function DictionaryLandingPage() {
   // Only pull what the landing actually renders: 6 Popular cards, the
   // stat chip counts, and one Word of the Day. The old getAllEntries()
   // call pulled ~4600 rows (~55 MB) for this same page.
-  const [entries, stats, wotd] = await Promise.all([
+  const [entries, stats, wotd, hubCounts] = await Promise.all([
     getTopEntries(6),
     getDictionaryStats(),
     getWordOfTheDay(),
+    getHubCounts(),
   ]);
   return (
     <main className="min-h-screen pb-24">
@@ -89,6 +92,7 @@ export default async function DictionaryLandingPage() {
                 locale="en"
                 hrefPrefix="/dictionary"
               />
+              <HubExplorer counts={hubCounts} locale="en" />
               <ComingSoonBanner locale="en" />
             </div>
           }

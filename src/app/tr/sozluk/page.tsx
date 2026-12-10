@@ -6,11 +6,13 @@ import {
   PopularList,
   ComingSoonBanner,
   DictAppBanner,
+  HubExplorer,
 } from "@/components/molecules/Dictionary";
 import {
   getTopEntries,
   getDictionaryStats,
   getWordOfTheDay,
+  getHubCounts,
 } from "@/lib/dictionary/data";
 
 export const metadata: Metadata = {
@@ -39,10 +41,11 @@ export default async function SozlukLandingPage() {
   // Only pull what the landing renders (6 Popular + stats + WOTD).
   // Previously called getAllEntries(), which pulled ~55 MB per cache
   // miss to show a 6-card carousel.
-  const [entries, stats, wotd] = await Promise.all([
+  const [entries, stats, wotd, hubCounts] = await Promise.all([
     getTopEntries(6),
     getDictionaryStats(),
     getWordOfTheDay(),
+    getHubCounts(),
   ]);
   return (
     <main className="min-h-screen pb-24">
@@ -83,6 +86,7 @@ export default async function SozlukLandingPage() {
                 locale="tr"
                 hrefPrefix="/tr/sozluk"
               />
+              <HubExplorer counts={hubCounts} locale="tr" />
               <ComingSoonBanner locale="tr" />
             </div>
           }

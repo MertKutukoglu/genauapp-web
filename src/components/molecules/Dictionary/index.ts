@@ -15,6 +15,7 @@ export {
 } from "./LandingPieces";
 export { DictWordViewTracker } from "./DictWordViewTracker";
 export { DictAppBanner } from "./DictAppBanner";
+export { HubExplorer } from "./HubExplorer";
 export { WordRelations } from "./WordRelations";
 export type {
   DictionaryEntry,
