@@ -42,7 +42,11 @@ export type DictEvent =
   | "dict_wotd_clicked"
   /** User clicked a card in the Popular carousel on the landing
    *  surface. `position` is 0-indexed within the full list. */
-  | "dict_popular_clicked";
+  | "dict_popular_clicked"
+  /** iOS app banner (DictAppBanner) click. Tracks surface
+   *  (word-page / hub / exam-hub / landing) so we can see which
+   *  dictionary surface converts best to an App Store visit. */
+  | "dict_app_banner_clicked";
 
 export function trackDict(
   event: DictEvent,

@@ -6,6 +6,7 @@ import {
   GrammarInfoDisclosure,
   DictionarySearch,
   DictWordViewTracker,
+  DictAppBanner,
 } from "@/components/molecules/Dictionary";
 import {
   getEntryBySlug,
@@ -123,6 +124,10 @@ export default async function SozlukWordPage({
               relations={relations}
               hrefPrefix="/tr/sozluk"
             />
+          </div>
+
+          <div className="mt-6">
+            <DictAppBanner locale="tr" surface="word-page" />
           </div>
 
           <footer className="mt-10 font-sans text-[12px] text-fg-faint text-center leading-relaxed">

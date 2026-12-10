@@ -14,6 +14,7 @@ export {
   ComingSoonBanner,
 } from "./LandingPieces";
 export { DictWordViewTracker } from "./DictWordViewTracker";
+export { DictAppBanner } from "./DictAppBanner";
 export { WordRelations } from "./WordRelations";
 export type {
   DictionaryEntry,

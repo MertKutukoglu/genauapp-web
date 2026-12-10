@@ -5,6 +5,7 @@ import {
   WordOfTheDay,
   PopularList,
   ComingSoonBanner,
+  DictAppBanner,
 } from "@/components/molecules/Dictionary";
 import {
   getTopEntries,
@@ -79,6 +80,7 @@ export default async function SozlukLandingPage() {
                 hrefPrefix="/tr/sozluk"
               />
               <ComingSoonBanner locale="tr" />
+              <DictAppBanner locale="tr" surface="landing" />
             </div>
           }
         />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExamHub } from "@/components/molecules/DictionaryHub";
+import { DictAppBanner } from "@/components/molecules/Dictionary";
 import { getEntriesByLevels } from "@/lib/dictionary/data";
 import { buildDictHubJsonLd } from "@/lib/seo/dictHubJsonLd";
 
@@ -129,6 +130,10 @@ export default async function DTZHubPage() {
               form in a sample sentence, is the routine that moves scores fastest.
             </p>
           </section>
+
+          <div className="mt-8">
+            <DictAppBanner locale="en" surface="exam-hub" />
+          </div>
 
           <section className="mt-6">
             <div

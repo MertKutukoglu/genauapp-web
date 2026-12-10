@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NounHub } from "@/components/molecules/DictionaryHub";
+import { DictAppBanner } from "@/components/molecules/Dictionary";
 import { getEntriesByTypeAndLevel } from "@/lib/dictionary/data";
 import { buildDictHubJsonLd } from "@/lib/seo/dictHubJsonLd";
 
@@ -124,6 +125,10 @@ export default async function A2NounsHubPage() {
               patterns touch every noun on this list.
             </p>
           </section>
+
+          <div className="mt-8">
+            <DictAppBanner locale="en" surface="hub" />
+          </div>
 
           <section className="mt-6">
             <div
