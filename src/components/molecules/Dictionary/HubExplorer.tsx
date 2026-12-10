@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { clsx } from "@/lib/utils/clsx";
 import type { DictLocale } from "./types";
 import type { HubCounts } from "@/lib/dictionary/data";
@@ -31,6 +32,8 @@ interface CefrCardSpec {
   tagline: { tr: string; en: string };
   tr: string;
   en: string;
+  image: string;
+  imageAlt: { tr: string; en: string };
 }
 
 interface ExamCardSpec {
@@ -40,6 +43,8 @@ interface ExamCardSpec {
   tr: string;
   en: string;
   countForLocale: (counts: HubCounts) => number;
+  image: string;
+  imageAlt: { tr: string; en: string };
 }
 
 const CEFR_CARDS: CefrCardSpec[] = [
@@ -53,6 +58,11 @@ const CEFR_CARDS: CefrCardSpec[] = [
     },
     tr: "/tr/sozluk/fiiller/a1",
     en: "/dictionary/verbs/a1",
+    image: "/images/hubs/a1-verbs.webp",
+    imageAlt: {
+      tr: "Parkta günlük hayat, A1 fiiller",
+      en: "Daily life in a park, A1 verbs",
+    },
   },
   {
     level: "A1",
@@ -64,6 +74,11 @@ const CEFR_CARDS: CefrCardSpec[] = [
     },
     tr: "/tr/sozluk/isimler/a1",
     en: "/dictionary/nouns/a1",
+    image: "/images/hubs/a1-nouns.webp",
+    imageAlt: {
+      tr: "Yiyecek ve içecekler, A1 isimler",
+      en: "Food and drink, A1 nouns",
+    },
   },
   {
     level: "A1",
@@ -75,6 +90,11 @@ const CEFR_CARDS: CefrCardSpec[] = [
     },
     tr: "/tr/sozluk/sifatlar/a1",
     en: "/dictionary/adjectives/a1",
+    image: "/images/hubs/a1-adjectives.webp",
+    imageAlt: {
+      tr: "Hava ve durum sıfatları",
+      en: "Weather and descriptive adjectives",
+    },
   },
   {
     level: "A2",
@@ -86,6 +106,11 @@ const CEFR_CARDS: CefrCardSpec[] = [
     },
     tr: "/tr/sozluk/fiiller/a2",
     en: "/dictionary/verbs/a2",
+    image: "/images/hubs/a2-verbs.webp",
+    imageAlt: {
+      tr: "Dönüşlü fiiller, A2",
+      en: "Reflexive verbs, A2",
+    },
   },
   {
     level: "A2",
@@ -97,6 +122,11 @@ const CEFR_CARDS: CefrCardSpec[] = [
     },
     tr: "/tr/sozluk/isimler/a2",
     en: "/dictionary/nouns/a2",
+    image: "/images/hubs/a2-nouns.webp",
+    imageAlt: {
+      tr: "Meslekler, A2 isimler",
+      en: "Professions, A2 nouns",
+    },
   },
   {
     level: "A2",
@@ -108,6 +138,11 @@ const CEFR_CARDS: CefrCardSpec[] = [
     },
     tr: "/tr/sozluk/sifatlar/a2",
     en: "/dictionary/adjectives/a2",
+    image: "/images/hubs/a2-adjectives.webp",
+    imageAlt: {
+      tr: "Duyguları ifade eden sıfatlar",
+      en: "Emotion-describing adjectives",
+    },
   },
 ];
 
@@ -128,6 +163,11 @@ const EXAM_CARDS: ExamCardSpec[] = [
       c.B1.verb +
       c.B1.noun +
       c.B1.adjective,
+    image: "/images/hubs/dtz.webp",
+    imageAlt: {
+      tr: "İş ve resmi daireler, DTZ teması",
+      en: "Work and authorities, DTZ theme",
+    },
   },
   {
     slug: "telc-b1",
@@ -139,6 +179,11 @@ const EXAM_CARDS: ExamCardSpec[] = [
     tr: "/tr/sozluk/sinavlar/telc-b1",
     en: "/dictionary/exams/telc-b1",
     countForLocale: (c) => c.B1.verb + c.B1.noun + c.B1.adjective,
+    image: "/images/hubs/telc-b1.webp",
+    imageAlt: {
+      tr: "telc B1 için dinleme çalışması",
+      en: "Listening practice for telc B1",
+    },
   },
   {
     slug: "goethe-a1",
@@ -150,6 +195,11 @@ const EXAM_CARDS: ExamCardSpec[] = [
     tr: "/tr/sozluk/sinavlar/goethe-a1",
     en: "/dictionary/exams/goethe-a1",
     countForLocale: (c) => c.A1.verb + c.A1.noun + c.A1.adjective,
+    image: "/images/hubs/goethe-a1.webp",
+    imageAlt: {
+      tr: "Berlin Brandenburger Tor önünde çalışma",
+      en: "Studying near Brandenburger Tor in Berlin",
+    },
   },
   {
     slug: "goethe-b1",
@@ -161,6 +211,11 @@ const EXAM_CARDS: ExamCardSpec[] = [
     tr: "/tr/sozluk/sinavlar/goethe-b1",
     en: "/dictionary/exams/goethe-b1",
     countForLocale: (c) => c.B1.verb + c.B1.noun + c.B1.adjective,
+    image: "/images/hubs/goethe-b1.webp",
+    imageAlt: {
+      tr: "Yaşam alanı ve çevre, B1 teması",
+      en: "Living and environment, B1 theme",
+    },
   },
 ];
 
@@ -210,6 +265,8 @@ export function HubExplorer({
                 title={locale === "tr" ? c.title.tr : c.title.en}
                 tagline={locale === "tr" ? c.tagline.tr : c.tagline.en}
                 meta={`${count} ${unit}`}
+                image={c.image}
+                imageAlt={locale === "tr" ? c.imageAlt.tr : c.imageAlt.en}
               />
             );
           })}
@@ -235,6 +292,8 @@ export function HubExplorer({
                 title={locale === "tr" ? c.title.tr : c.title.en}
                 tagline={locale === "tr" ? c.tagline.tr : c.tagline.en}
                 meta={`${count} ${unit}`}
+                image={c.image}
+                imageAlt={locale === "tr" ? c.imageAlt.tr : c.imageAlt.en}
               />
             );
           })}
@@ -253,22 +312,41 @@ function HubCard({
   title,
   tagline,
   meta,
+  image,
+  imageAlt,
 }: {
   href: string;
   title: string;
   tagline: string;
   meta: string;
+  image: string;
+  imageAlt: string;
 }) {
   return (
     <Link
       href={href}
       className={clsx(
-        "flex items-center gap-3 rounded-xl p-4 no-underline transition-all",
+        "group flex items-center gap-3 rounded-xl p-3 no-underline transition-all",
         "border border-[color:var(--border)] bg-[color:var(--surface-card)]",
         "hover:bg-[color:var(--surface-sunk)] hover:border-[color:var(--fg-muted)] hover:-translate-y-[1px]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface-card)]",
       )}
     >
+      <div
+        className="shrink-0 relative w-[64px] h-[64px] rounded-lg overflow-hidden"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--fg) 4%, transparent)",
+        }}
+      >
+        <Image
+          src={image}
+          alt={imageAlt}
+          fill
+          sizes="64px"
+          className="object-cover"
+        />
+      </div>
       <div className="flex flex-col min-w-0 flex-1">
         <span className="font-sans font-bold text-[15px] text-fg leading-tight">
           {title}
@@ -285,7 +363,7 @@ function HubCard({
       </div>
       <span
         aria-hidden
-        className="shrink-0 text-fg-muted"
+        className="shrink-0 text-fg-muted transition-transform group-hover:translate-x-0.5"
         style={{ fontSize: 18, lineHeight: 1 }}
       >
         →
