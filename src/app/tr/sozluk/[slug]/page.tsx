@@ -5,8 +5,7 @@ import {
   WordCard,
   GrammarInfoDisclosure,
   DictionarySearch,
-  TranslationLangProvider,
-  TranslationLangToggle,
+  LocaleToggle,
   DictWordViewTracker,
 } from "@/components/molecules/Dictionary";
 import {
@@ -83,7 +82,7 @@ export default async function SozlukWordPage({
   const jsonLd = buildDictWordJsonLd({ entry, locale: "tr", slug });
 
   return (
-    <TranslationLangProvider initialValue="tr">
+    <>
       {/* Structured data: DefinedTerm + BreadcrumbList so Google
           sees this as a dictionary entry inside a navigable set,
           not a generic article. Shipped as a single @graph. */}
@@ -107,7 +106,11 @@ export default async function SozlukWordPage({
             >
               Sözlük
             </Link>
-            <TranslationLangToggle />
+            <LocaleToggle
+              currentLocale="tr"
+              trHref={`/tr/sozluk/${slug}`}
+              enHref={`/dictionary/${slug}`}
+            />
           </div>
 
           <DictionarySearch
@@ -158,6 +161,6 @@ export default async function SozlukWordPage({
           </footer>
         </div>
       </main>
-    </TranslationLangProvider>
+    </>
   );
 }

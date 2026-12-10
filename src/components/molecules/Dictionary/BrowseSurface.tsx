@@ -9,7 +9,6 @@ import type {
   DictionaryEntry,
   DictLocale,
 } from "./types";
-import { useTranslationLang } from "./TranslationLangContext";
 
 /**
  * BrowseSurface, the "browse without typing" block that sits under
@@ -201,9 +200,8 @@ function PopularCard({
 }) {
   const isNoun = entry.type === "noun" && !!entry.noun;
   const color = isNoun ? ARTICLE_COLOR[entry.noun!.article] : "var(--accent)";
-  const tLang = useTranslationLang();
   const translation =
-    tLang === "tr"
+    locale === "tr"
       ? entry.translations.turkish ?? entry.translations.english
       : entry.translations.english ?? entry.translations.turkish;
   return (

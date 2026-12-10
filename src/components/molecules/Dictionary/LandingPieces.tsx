@@ -8,7 +8,6 @@ import type {
   DictionaryEntry,
   DictLocale,
 } from "./types";
-import { useTranslationLang } from "./TranslationLangContext";
 import { Icon } from "@/components/atoms/Icon/Icon";
 import { trackDict } from "@/lib/analytics/dict";
 
@@ -154,14 +153,15 @@ export function WordOfTheDay({
   hrefPrefix,
   className,
 }: WordOfTheDayProps) {
-  const tLang = useTranslationLang();
   const isNoun = entry.type === "noun" && !!entry.noun;
   const articleColor = isNoun
     ? ARTICLE_COLOR[entry.noun!.article]
     : undefined;
   const heroColor = articleColor ?? "var(--fg)";
+  // Translations follow the URL locale now that there is one
+  // language switch on the page.
   const translation =
-    tLang === "tr"
+    locale === "tr"
       ? entry.translations.turkish ?? entry.translations.english
       : entry.translations.english ?? entry.translations.turkish;
   const ruleText =
@@ -172,7 +172,7 @@ export function WordOfTheDay({
     a.level.localeCompare(b.level),
   )[0];
   const exTranslation = primaryExample
-    ? tLang === "tr"
+    ? locale === "tr"
       ? primaryExample.tr ?? primaryExample.en
       : primaryExample.en ?? primaryExample.tr
     : undefined;
@@ -476,13 +476,12 @@ function PopularCard({
   hrefPrefix: string;
   position: number;
 }) {
-  const tLang = useTranslationLang();
   const isNoun = entry.type === "noun" && !!entry.noun;
   const color = isNoun
     ? ARTICLE_COLOR[entry.noun!.article]
     : "var(--accent)";
   const translation =
-    tLang === "tr"
+    locale === "tr"
       ? entry.translations.turkish ?? entry.translations.english
       : entry.translations.english ?? entry.translations.turkish;
   const primaryExample = [...entry.leveledExamples].sort((a, b) =>
@@ -532,7 +531,7 @@ function PopularCard({
       {primaryExample ? (
         (() => {
           const gloss =
-            tLang === "tr"
+            locale === "tr"
               ? primaryExample.tr ?? primaryExample.en
               : primaryExample.en ?? primaryExample.tr;
           return (

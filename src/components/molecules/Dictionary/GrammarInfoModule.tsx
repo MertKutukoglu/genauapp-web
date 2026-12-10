@@ -13,7 +13,6 @@ import type {
   WordRelation,
 } from "./types";
 import { STR, TYPE_LABEL, CASE_LABEL_TR, pick } from "./strings";
-import { useTranslationLang } from "./TranslationLangContext";
 import { WordRelations } from "./WordRelations";
 
 /**
@@ -76,7 +75,10 @@ export function GrammarInfoModule({
   hideHeader = false,
   className,
 }: GrammarInfoModuleProps) {
-  const tLang = useTranslationLang();
+  // Translation of German content now follows the URL locale,
+  // same as the chrome text. There is one language switch on the
+  // page, not two.
+  const tLang: DictLocale = locale;
   const isNoun = entry.type === "noun" && !!entry.noun;
   const isVerb = entry.type === "verb" && !!entry.verb;
   const isAdj = entry.type === "adjective" && !!entry.adjective;

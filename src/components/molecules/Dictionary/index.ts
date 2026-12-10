@@ -13,13 +13,7 @@ export {
   PopularList,
   ComingSoonBanner,
 } from "./LandingPieces";
-export {
-  TranslationLangProvider,
-  useTranslationLang,
-  useTranslationLangControls,
-  TRANSLATION_LANG_COOKIE,
-} from "./TranslationLangContext";
-export { TranslationLangToggle } from "./TranslationLangToggle";
+export { LocaleToggle } from "./LocaleToggle";
 export { DictWordViewTracker } from "./DictWordViewTracker";
 export { WordRelations } from "./WordRelations";
 export type {

@@ -5,7 +5,6 @@ import { clsx } from "@/lib/utils/clsx";
 import { Icon } from "@/components/atoms/Icon/Icon";
 import type { DictionaryEntry, DictLocale } from "./types";
 import { STR, TYPE_LABEL, pick } from "./strings";
-import { useTranslationLang } from "./TranslationLangContext";
 
 /**
  * WordCard, the lean primary card of a dictionary page.
@@ -41,12 +40,11 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
     ? ARTICLE_COLOR[entry.noun!.article]
     : undefined;
   const heroColor = articleColor ?? "var(--fg)";
-  // Translation shown uses the user's chosen translation language
-  // (the dictionary toggle), falling back to the other translation
-  // if the chosen one is missing.
-  const tLang = useTranslationLang();
+  // Translation follows the URL locale now that there is a single
+  // language switch on the page (the LocaleToggle up top). Fallback
+  // to the other translation if the one for this locale is missing.
   const translation =
-    tLang === "tr"
+    locale === "tr"
       ? entry.translations.turkish ?? entry.translations.english
       : entry.translations.english ?? entry.translations.turkish;
   const ruleText =
@@ -250,7 +248,7 @@ export function WordCard({ entry, locale, className }: WordCardProps) {
           </p>
           {(() => {
             const exGloss =
-              tLang === "tr"
+              locale === "tr"
                 ? activeSample.tr ?? activeSample.en
                 : activeSample.en ?? activeSample.tr;
             return exGloss ? (
