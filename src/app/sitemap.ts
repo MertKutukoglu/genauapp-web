@@ -86,6 +86,34 @@ const STATIC_PAIRS: StaticPair[] = [
     changeFrequency: "weekly",
     priority: 0.8,
   },
+  // Exam hubs: slightly higher priority because the search intent
+  // ("telc b1 wortschatz", "goethe a1 wörter liste", "DTZ Vokabeln")
+  // is both specific and commercially valuable, which is the exact
+  // profile a hub page is built to capture.
+  {
+    en: "/dictionary/exams/dtz",
+    tr: "/tr/sozluk/sinavlar/dtz",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    en: "/dictionary/exams/telc-b1",
+    tr: "/tr/sozluk/sinavlar/telc-b1",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    en: "/dictionary/exams/goethe-a1",
+    tr: "/tr/sozluk/sinavlar/goethe-a1",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    en: "/dictionary/exams/goethe-b1",
+    tr: "/tr/sozluk/sinavlar/goethe-b1",
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
   {
     en: "/impressum",
     tr: "/tr/kunye",

@@ -194,6 +194,33 @@ export async function getTopEntries(limit = 6): Promise<DictionaryEntry[]> {
 }
 
 /**
+ * All published entries whose `level` is in the given set, ordered
+ * by frequency. Powers the mixed-type exam hub pages
+ * (/dictionary/exams/dtz, /exams/telc-b1, ...) where a wordlist
+ * crosses verbs + nouns + adjectives at one or more CEFR levels.
+ * Typical call: getEntriesByLevels(["A2", "B1"]) for DTZ,
+ * getEntriesByLevels(["B1"]) for telc B1, and so on.
+ */
+export async function getEntriesByLevels(
+  levels: Array<"A1" | "A2" | "B1" | "B2">,
+  limit?: number,
+): Promise<DictionaryEntry[]> {
+  const supabase = makeClient();
+  if (!supabase || levels.length === 0) return [];
+  let query = supabase
+    .from("dict_entries")
+    .select(FULL_ENTRY_COLUMNS)
+    .eq("published", true)
+    .in("level", levels)
+    .order("frequency_rank", { ascending: true, nullsFirst: false })
+    .order("slug", { ascending: true });
+  if (typeof limit === "number") query = query.limit(limit);
+  const { data, error } = await query;
+  if (error) return [];
+  return (data ?? []).map((r) => transformRow(r as unknown as DictEntryRow));
+}
+
+/**
  * All published entries of a given `type` and `level`, ordered by
  * frequency. Powers the hub landing pages (/dictionary/verbs/a1,
  * /tr/sozluk/fiiller/a1, ...). Unlike getTopEntries this is not

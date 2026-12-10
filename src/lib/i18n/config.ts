@@ -80,6 +80,14 @@ export const EN_TO_TR_PATH: Record<string, string> = {
   "/dictionary/nouns/a2": "/tr/sozluk/isimler/a2",
   "/dictionary/adjectives/a1": "/tr/sozluk/sifatlar/a1",
   "/dictionary/adjectives/a2": "/tr/sozluk/sifatlar/a2",
+  // Exam-prep hubs: mixed-type wordlists scoped to a specific German
+  // certification. EN "exams" ↔ TR "sinavlar"; slug is kept shared
+  // (dtz, telc-b1, goethe-a1, goethe-b1) since exam names don't
+  // translate.
+  "/dictionary/exams/dtz": "/tr/sozluk/sinavlar/dtz",
+  "/dictionary/exams/telc-b1": "/tr/sozluk/sinavlar/telc-b1",
+  "/dictionary/exams/goethe-a1": "/tr/sozluk/sinavlar/goethe-a1",
+  "/dictionary/exams/goethe-b1": "/tr/sozluk/sinavlar/goethe-b1",
   "/impressum": "/tr/kunye",
   "/datenschutz": "/tr/gizlilik",
   "/cookie-policy": "/tr/cerezler",
