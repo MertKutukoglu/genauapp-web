@@ -318,10 +318,10 @@ function NounGrammarCard({
       </div>
 
       {n.declension && n.declension.length > 0 ? (
-        <>
+        <div className="flex flex-col gap-2 mt-1">
           <div
-            className="font-sans text-[11px] uppercase text-fg-faint mt-2"
-            style={{ letterSpacing: "0.5px" }}
+            className="font-sans font-bold text-[12px] uppercase text-fg-muted"
+            style={{ letterSpacing: "0.4px" }}
           >
             {pick(STR.declension, locale)}
           </div>
@@ -330,7 +330,7 @@ function NounGrammarCard({
             articleColor={color}
             locale={locale}
           />
-        </>
+        </div>
       ) : null}
     </SubCard>
   );
@@ -819,10 +819,13 @@ function ImperativeTable({
   if (forms.Sie) rows.push({ pronoun: "Sie", form: forms.Sie });
   if (rows.length === 0) return null;
   return (
-    <div className="flex flex-col">
+    <div
+      className="rounded-xl overflow-hidden"
+      style={{ border: "1px solid var(--border)" }}
+    >
       <div
-        className="grid grid-cols-[88px_1fr] py-2 border-b"
-        style={{ borderColor: "var(--border)" }}
+        className="grid grid-cols-[110px_1fr]"
+        style={{ background: "var(--surface-sunk)" }}
       >
         <HeadCell>{pick(STR.pronoun, locale)}</HeadCell>
         <HeadCell>{pick(STR.form, locale)}</HeadCell>
@@ -830,15 +833,24 @@ function ImperativeTable({
       {rows.map((r, i) => (
         <div
           key={r.pronoun}
-          className="grid grid-cols-[88px_1fr] py-2"
-          style={
-            i === rows.length - 1
-              ? undefined
-              : { borderBottom: "1px solid var(--border)" }
-          }
+          className="grid items-center grid-cols-[110px_1fr]"
+          style={{
+            borderTop:
+              i === 0 ? undefined : "1px solid var(--border)",
+            background:
+              i % 2 === 1
+                ? "color-mix(in srgb, var(--fg) 3%, transparent)"
+                : undefined,
+          }}
         >
-          <BodyCell>{r.pronoun}</BodyCell>
-          <BodyCell>{r.form}</BodyCell>
+          <BodyCell>
+            <span className="font-sans text-fg-muted">{r.pronoun}</span>
+          </BodyCell>
+          <BodyCell>
+            <span className="font-sans font-semibold text-fg">
+              {r.form}
+            </span>
+          </BodyCell>
         </div>
       ))}
     </div>
@@ -1084,72 +1096,86 @@ function DeclensionTable({
   locale: DictLocale;
 }) {
   const hasPluralCol = rows.some((r) => r.plural);
+  const cols = hasPluralCol
+    ? "grid-cols-[140px_1fr_1fr_1fr]"
+    : "grid-cols-[140px_1fr_1fr]";
+  // 520px floor when the plural column is present, 420px otherwise.
+  // Keeps every cell legible and lets the container scroll
+  // horizontally on narrow mobile viewports instead of squeezing.
+  const minW = hasPluralCol ? "min-w-[520px]" : "min-w-[420px]";
   return (
-    <div
-      className="rounded-[12px] overflow-hidden"
-      style={{ border: "1px solid var(--border)" }}
-    >
+    <div className="overflow-x-auto">
       <div
-        className={clsx(
-          "grid",
-          hasPluralCol
-            ? "grid-cols-[1.1fr_1fr_1fr_1fr]"
-            : "grid-cols-[1.1fr_1fr_1fr]",
-        )}
-        style={{ background: "var(--surface-sunk)" }}
+        className={clsx("rounded-xl overflow-hidden", minW)}
+        style={{ border: "1px solid var(--border)" }}
       >
-        <HeadCell>{pick(STR.case, locale)}</HeadCell>
-        <HeadCell>{pick(STR.definite, locale)}</HeadCell>
-        <HeadCell>{pick(STR.indefinite, locale)}</HeadCell>
-        {hasPluralCol ? <HeadCell>{pick(STR.pluralCol, locale)}</HeadCell> : null}
-      </div>
-      {rows.map((r, i) => (
+        {/* Header strip, same treatment as the weak-declension
+            table. Definite column labelled in the article color
+            to echo the hero WordCard tint. */}
         <div
-          key={r.label}
-          className={clsx(
-            "grid",
-            hasPluralCol
-              ? "grid-cols-[1.1fr_1fr_1fr_1fr]"
-              : "grid-cols-[1.1fr_1fr_1fr]",
-          )}
-          style={{
-            borderTop: i === 0 ? undefined : "1px solid var(--border)",
-          }}
+          className={clsx("grid", cols)}
+          style={{ background: "var(--surface-sunk)" }}
         >
-          <BodyCell>
-            <div className="flex flex-col">
-              <span className="font-sans font-semibold text-[13px] text-fg">
-                {r.label}
-              </span>
-              <span className="font-sans text-[11px] text-fg-faint">
-                {locale === "tr" && CASE_LABEL_TR[r.label]
-                  ? `${CASE_LABEL_TR[r.label]} · ${r.question}`
-                  : r.question}
-              </span>
-            </div>
-          </BodyCell>
-          <BodyCell>
-            <span
-              className="font-sans font-semibold text-[13px]"
-              style={{ color: articleColor }}
-            >
-              {r.definite}
+          <HeadCell>{pick(STR.case, locale)}</HeadCell>
+          <HeadCell>
+            <span style={{ color: articleColor }}>
+              {pick(STR.definite, locale)}
             </span>
-          </BodyCell>
-          <BodyCell>
-            <span className="font-sans text-[13px] text-fg-muted">
-              {r.indefinite}
-            </span>
-          </BodyCell>
+          </HeadCell>
+          <HeadCell>{pick(STR.indefinite, locale)}</HeadCell>
           {hasPluralCol ? (
-            <BodyCell>
-              <span className="font-sans text-[13px] text-fg-muted">
-                {r.plural ?? ""}
-              </span>
-            </BodyCell>
+            <HeadCell>{pick(STR.pluralCol, locale)}</HeadCell>
           ) : null}
         </div>
-      ))}
+
+        {rows.map((r, i) => (
+          <div
+            key={r.label}
+            className={clsx("grid items-center", cols)}
+            style={{
+              borderTop:
+                i === 0 ? undefined : "1px solid var(--border)",
+              background:
+                i % 2 === 1
+                  ? "color-mix(in srgb, var(--fg) 3%, transparent)"
+                  : undefined,
+            }}
+          >
+            <BodyCell>
+              <div className="flex flex-col leading-tight">
+                <span className="font-sans font-semibold text-[14px] text-fg">
+                  {locale === "tr" && CASE_LABEL_TR[r.label]
+                    ? CASE_LABEL_TR[r.label]
+                    : r.label}
+                </span>
+                <span className="font-sans text-[12px] text-fg-faint">
+                  {r.question}
+                </span>
+              </div>
+            </BodyCell>
+            <BodyCell>
+              <span
+                className="font-sans font-semibold"
+                style={{ color: articleColor }}
+              >
+                {r.definite}
+              </span>
+            </BodyCell>
+            <BodyCell>
+              <span className="font-sans text-fg-muted">
+                {r.indefinite}
+              </span>
+            </BodyCell>
+            {hasPluralCol ? (
+              <BodyCell>
+                <span className="font-sans text-fg-muted">
+                  {r.plural ?? ""}
+                </span>
+              </BodyCell>
+            ) : null}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1163,7 +1189,7 @@ function ConjugationTable({
 }) {
   return (
     <div
-      className="rounded-[12px] overflow-hidden"
+      className="rounded-xl overflow-hidden"
       style={{ border: "1px solid var(--border)" }}
     >
       <div
@@ -1176,18 +1202,23 @@ function ConjugationTable({
       {rows.map((r, i) => (
         <div
           key={r.pronoun}
-          className="grid grid-cols-[1fr_2fr]"
+          className="grid items-center grid-cols-[1fr_2fr]"
           style={{
-            borderTop: i === 0 ? undefined : "1px solid var(--border)",
+            borderTop:
+              i === 0 ? undefined : "1px solid var(--border)",
+            background:
+              i % 2 === 1
+                ? "color-mix(in srgb, var(--fg) 3%, transparent)"
+                : undefined,
           }}
         >
           <BodyCell>
-            <span className="font-sans text-[13px] text-fg-muted">
+            <span className="font-sans text-fg-muted">
               {r.pronoun}
             </span>
           </BodyCell>
           <BodyCell>
-            <span className="font-sans font-semibold text-[13px] text-fg">
+            <span className="font-sans font-semibold text-fg">
               {r.form}
             </span>
           </BodyCell>
@@ -1200,8 +1231,8 @@ function ConjugationTable({
 function HeadCell({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="px-3 py-2 font-sans font-medium text-[11px] text-fg-muted"
-      style={{ letterSpacing: "0.2px" }}
+      className="px-3 py-3 font-sans font-bold text-[12px] uppercase text-fg-muted"
+      style={{ letterSpacing: "0.4px" }}
     >
       {children}
     </div>
@@ -1210,7 +1241,7 @@ function HeadCell({ children }: { children: React.ReactNode }) {
 
 function BodyCell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-3 py-2 flex items-center min-h-[40px]">
+    <div className="px-3 py-3 flex items-center min-h-[44px] text-[15px]">
       {children}
     </div>
   );
