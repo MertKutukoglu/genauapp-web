@@ -46,6 +46,16 @@ const STATIC_PAIRS: StaticPair[] = [
   { en: "/try", tr: "/tr/try", changeFrequency: "monthly", priority: 0.8 },
   { en: "/blog", tr: "/tr/blog", changeFrequency: "weekly", priority: 0.9 },
   { en: "/dictionary", tr: "/tr/sozluk", changeFrequency: "weekly", priority: 0.9 },
+  // Hub pages: curated subsets of dict_entries by type + CEFR level.
+  // Priority slightly above individual word pages because each hub
+  // concentrates authority for a dense long-tail query bundle
+  // ("a1 almanca fiiller", "a1 german verbs"...).
+  {
+    en: "/dictionary/verbs/a1",
+    tr: "/tr/sozluk/fiiller/a1",
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
   {
     en: "/impressum",
     tr: "/tr/kunye",

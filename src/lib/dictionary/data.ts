@@ -193,6 +193,37 @@ export async function getTopEntries(limit = 6): Promise<DictionaryEntry[]> {
   return (data ?? []).map((r) => transformRow(r as unknown as DictEntryRow));
 }
 
+/**
+ * All published entries of a given `type` and `level`, ordered by
+ * frequency. Powers the hub landing pages (/dictionary/verbs/a1,
+ * /tr/sozluk/fiiller/a1, ...). Unlike getTopEntries this is not
+ * capped; A1 has 166 verbs, B1 has 704, so the caller may want
+ * its own limit. The full entry columns come back so each card on
+ * the hub can show the per-type summary (Perfekt form for verbs,
+ * article + plural for nouns, Komparativ + Superlativ for
+ * adjectives) without a second round trip.
+ */
+export async function getEntriesByTypeAndLevel(
+  type: "verb" | "noun" | "adjective" | "adverb" | "other",
+  level: "A1" | "A2" | "B1" | "B2",
+  limit?: number,
+): Promise<DictionaryEntry[]> {
+  const supabase = makeClient();
+  if (!supabase) return [];
+  let query = supabase
+    .from("dict_entries")
+    .select(FULL_ENTRY_COLUMNS)
+    .eq("published", true)
+    .eq("type", type)
+    .eq("level", level)
+    .order("frequency_rank", { ascending: true, nullsFirst: false })
+    .order("slug", { ascending: true });
+  if (typeof limit === "number") query = query.limit(limit);
+  const { data, error } = await query;
+  if (error) return [];
+  return (data ?? []).map((r) => transformRow(r as unknown as DictEntryRow));
+}
+
 /** Canonical entry of a given article (der/die/das), picked as
  *  the top-ranked noun of that gender in the published set. */
 export async function getCanonicalForArticle(
