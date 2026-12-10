@@ -5,7 +5,6 @@ import {
   WordCard,
   GrammarInfoDisclosure,
   DictionarySearch,
-  LocaleToggle,
   DictWordViewTracker,
 } from "@/components/molecules/Dictionary";
 import {
@@ -111,7 +110,7 @@ export default async function DictionaryWordPage({
       />
       <main className="min-h-screen pb-24">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-          <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="mb-4">
             <Link
               href="/dictionary"
               className="font-sans font-semibold text-[12px] uppercase text-fg-faint no-underline hover:text-fg transition-colors"
@@ -119,11 +118,6 @@ export default async function DictionaryWordPage({
             >
               Dictionary
             </Link>
-            <LocaleToggle
-              currentLocale="en"
-              trHref={`/tr/sozluk/${slug}`}
-              enHref={`/dictionary/${slug}`}
-            />
           </div>
 
           <DictionarySearch

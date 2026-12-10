@@ -13,7 +13,6 @@ export {
   PopularList,
   ComingSoonBanner,
 } from "./LandingPieces";
-export { LocaleToggle } from "./LocaleToggle";
 export { DictWordViewTracker } from "./DictWordViewTracker";
 export { WordRelations } from "./WordRelations";
 export type {

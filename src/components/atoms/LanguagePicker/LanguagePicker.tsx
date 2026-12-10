@@ -13,6 +13,7 @@ import {
   type Locale,
 } from "@/lib/i18n/config";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import { LocaleFlag } from "./LocaleFlags";
 
 /**
  * LanguagePicker, compact "EN · TR" toggle that lives in the topnav's
@@ -27,9 +28,10 @@ import { useLocale } from "@/lib/i18n/LocaleContext";
  *      EN↔TR path map in config; falls back to that locale's root
  *      when the current path isn't mapped yet.
  *
- * No flags. Two 2-letter labels, a middle dot, equal weight, reads
- * as a control, not a flag chooser. Accessible via a pair of buttons
- * with `aria-pressed` on the active one.
+ * Each side renders its country flag before the 2-letter label.
+ * Flags come from LocaleFlags so other surfaces can reuse the same
+ * glyphs. Accessible via a pair of buttons with `aria-pressed` on
+ * the active one.
  */
 
 export interface LanguagePickerProps {
@@ -112,6 +114,7 @@ export function LanguagePicker({ className }: LanguagePickerProps) {
               aria-pressed={isActive}
               aria-label={`${LOCALE_LABELS[loc]}${isActive ? " (current)" : ""}`}
               className={clsx(
+                "inline-flex items-center gap-1.5",
                 "px-1.5 py-0.5 rounded-full transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 "focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
@@ -120,7 +123,8 @@ export function LanguagePicker({ className }: LanguagePickerProps) {
                   : "text-fg-muted hover:text-accent",
               )}
             >
-              {LOCALE_LABELS[loc]}
+              <LocaleFlag locale={loc} className="w-[16px] h-[11px]" />
+              <span>{LOCALE_LABELS[loc]}</span>
             </button>
           </React.Fragment>
         );

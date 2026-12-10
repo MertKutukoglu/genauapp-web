@@ -5,7 +5,6 @@ import {
   WordOfTheDay,
   PopularList,
   ComingSoonBanner,
-  LocaleToggle,
 } from "@/components/molecules/Dictionary";
 import {
   getTopEntries,
@@ -48,18 +47,13 @@ export default async function DictionaryLandingPage() {
   return (
     <main className="min-h-screen pb-24">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="mb-4">
           <h1
             className="font-sans font-semibold text-[12px] uppercase text-fg-faint m-0"
             style={{ letterSpacing: "0.6px" }}
           >
             Dictionary
           </h1>
-          <LocaleToggle
-            currentLocale="en"
-            trHref="/tr/sozluk"
-            enHref="/dictionary"
-          />
         </div>
 
         <DictionarySearch
