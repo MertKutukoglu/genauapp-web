@@ -79,38 +79,22 @@ function buildVerb(
   const praetIch = v.praeteritum?.find((r) => r.pronoun === "ich")?.form;
 
   if (locale === "tr") {
-    const title = `${german} ne demek: ${translation} · Almanca ${level} fiil çekimi (Präsens, Präteritum, Perfekt)`;
+    const title = `${german} ne demek (Türkçesi): ${translation} · Almanca ${level} fiil çekimi (Präsens, Präteritum, Perfekt)`;
     const parts = [
-      `${german}: Almanca fiilin tam çekimi.`,
-      ich && er ? `Präsens: ich ${ich}, er/sie/es ${er}.` : "",
-      praetIch ? `Präteritum: ich ${praetIch}.` : "",
-      perfektForm
-        ? `Perfekt: ${perfektForm}.`
-        : auxiliary && partizip2
-          ? `Perfekt: ${auxiliary === "sein" ? "ist" : "hat"} ${partizip2}.`
-          : "",
-      partizip2 ? `Partizip II: ${partizip2}.` : "",
-      `Türkçesi: ${translation}.`,
-      `Örnek cümleler, Konjunktiv II, Imperativ, seviye ${level}.`,
+      `${german} Almanca fiilinin Türkçe anlamı ve çevirisi: ${translation}.`,
+      `Tam çekim: ${ich && er ? `Präsens ich ${ich} / er ${er}` : "Präsens"}${praetIch ? `, Präteritum ich ${praetIch}` : ""}${perfektForm ? `, Perfekt ${perfektForm}` : auxiliary && partizip2 ? `, Perfekt ${auxiliary === "sein" ? "ist" : "hat"} ${partizip2}` : ""}${partizip2 ? `, Partizip II ${partizip2}` : ""}.`,
+      `${german} nedir, nasıl çekilir, örnek cümleler. Seviye ${level}.`,
     ]
       .filter(Boolean)
       .join(" ");
     return { title, description: parts };
   }
 
-  const title = `${german} meaning: ${translation} · German ${level} verb conjugation (Präsens, Präteritum, Perfekt)`;
+  const title = `${german} meaning in English: ${translation} · German ${level} verb conjugation (Präsens, Präteritum, Perfekt)`;
   const parts = [
-    `${german}: full German verb conjugation.`,
-    ich && er ? `Präsens: ich ${ich}, er/sie/es ${er}.` : "",
-    praetIch ? `Präteritum: ich ${praetIch}.` : "",
-    perfektForm
-      ? `Perfekt: ${perfektForm}.`
-      : auxiliary && partizip2
-        ? `Perfekt: ${auxiliary === "sein" ? "ist" : "hat"} ${partizip2}.`
-        : "",
-    partizip2 ? `Partizip II: ${partizip2}.` : "",
-    `Means: ${translation}.`,
-    `Examples, Konjunktiv II, Imperativ, level ${level}.`,
+    `${german} German verb meaning in English: ${translation}. Auch auf Englisch: ${translation}.`,
+    `Full conjugation: ${ich && er ? `Präsens ich ${ich} / er ${er}` : "Präsens"}${praetIch ? `, Präteritum ich ${praetIch}` : ""}${perfektForm ? `, Perfekt ${perfektForm}` : auxiliary && partizip2 ? `, Perfekt ${auxiliary === "sein" ? "ist" : "hat"} ${partizip2}` : ""}${partizip2 ? `, Partizip II ${partizip2}` : ""}.`,
+    `What ${german} means, how to conjugate, example sentences. Level ${level}.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -132,28 +116,22 @@ function buildNoun(
   const headword = `${article} ${german}`;
 
   if (locale === "tr") {
-    const title = `${headword} ne demek: ${translation} · Almanca ${level} isim (deklinasyon, çoğul, artikel)`;
+    const title = `${headword} ne demek (Türkçesi): ${translation} · Almanca ${level} isim (deklinasyon, çoğul, artikel)`;
     const parts = [
-      `${german} (${article}) Almanca isminin tam deklinasyonu.`,
-      `Nominativ, Akkusativ, Dativ, Genitiv tablosu.`,
-      plural ? `Çoğulu: die ${plural}.` : `Çoğulu yok.`,
-      n.nDeclension ? `n-Deklination.` : "",
-      `Türkçesi: ${translation}.`,
-      `Örnek cümleler, kelime öbekleri, seviye ${level}.`,
+      `${german} (${article}) Almanca isminin Türkçe anlamı ve çevirisi: ${translation}.`,
+      `Tam deklinasyon: Nominativ, Akkusativ, Dativ, Genitiv. ${plural ? `Çoğulu die ${plural}.` : "Çoğul formu yok."} ${n.nDeclension ? "n-Deklination." : ""}`,
+      `${german} nedir, artikeli ne, nasıl çekilir, örnek cümleler. Seviye ${level}.`,
     ]
       .filter(Boolean)
       .join(" ");
     return { title, description: parts };
   }
 
-  const title = `${headword} meaning: ${translation} · German ${level} noun (declension, plural, article)`;
+  const title = `${headword} meaning in English: ${translation} · German ${level} noun (declension, plural, article)`;
   const parts = [
-    `${german} (${article}): full German noun declension.`,
-    `Nominativ, Akkusativ, Dativ, Genitiv table.`,
-    plural ? `Plural: die ${plural}.` : `No plural form.`,
-    n.nDeclension ? `n-Deklination.` : "",
-    `Means: ${translation}.`,
-    `Examples, collocations, level ${level}.`,
+    `${german} (${article}) German noun meaning in English: ${translation}. Auch auf Englisch: ${translation}.`,
+    `Full declension: Nominativ, Akkusativ, Dativ, Genitiv. ${plural ? `Plural die ${plural}.` : "No plural form."} ${n.nDeclension ? "n-Deklination." : ""}`,
+    `What ${german} means, which article, example sentences. Level ${level}.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -174,28 +152,22 @@ function buildAdjective(
   const superlativ = a.superlativ;
 
   if (locale === "tr") {
-    const title = `${german} ne demek: ${translation} · Almanca ${level} sıfat (Komparativ, Superlativ, deklinasyon)`;
+    const title = `${german} ne demek (Türkçesi): ${translation} · Almanca ${level} sıfat (Komparativ, Superlativ, deklinasyon)`;
     const parts = [
-      `${german} Almanca sıfatının karşılaştırma formları.`,
-      komparativ ? `Komparativ: ${komparativ}.` : "",
-      superlativ ? `Superlativ: ${superlativ}.` : "",
-      a.declensionWeak ? `Zayıf çekim tablosu (der/die/das).` : "",
-      `Türkçesi: ${translation}.`,
-      `Örnek cümleler, seviye ${level}.`,
+      `${german} Almanca sıfatının Türkçe anlamı ve çevirisi: ${translation}.`,
+      `Karşılaştırma: ${komparativ ? `Komparativ ${komparativ}` : ""}${komparativ && superlativ ? ", " : ""}${superlativ ? `Superlativ ${superlativ}` : ""}.${a.declensionWeak ? " Zayıf çekim tablosu (der/die/das)." : ""}`,
+      `${german} nedir, nasıl kullanılır, örnek cümleler. Seviye ${level}.`,
     ]
       .filter(Boolean)
       .join(" ");
     return { title, description: parts };
   }
 
-  const title = `${german} meaning: ${translation} · German ${level} adjective (comparative, superlative, declension)`;
+  const title = `${german} meaning in English: ${translation} · German ${level} adjective (comparative, superlative, declension)`;
   const parts = [
-    `${german}: German adjective comparison.`,
-    komparativ ? `Komparativ: ${komparativ}.` : "",
-    superlativ ? `Superlativ: ${superlativ}.` : "",
-    a.declensionWeak ? `Weak declension table (der/die/das).` : "",
-    `Means: ${translation}.`,
-    `Examples, level ${level}.`,
+    `${german} German adjective meaning in English: ${translation}. Auch auf Englisch: ${translation}.`,
+    `Comparison: ${komparativ ? `Komparativ ${komparativ}` : ""}${komparativ && superlativ ? ", " : ""}${superlativ ? `Superlativ ${superlativ}` : ""}.${a.declensionWeak ? " Weak declension table (der/die/das)." : ""}`,
+    `What ${german} means, how to use it, example sentences. Level ${level}.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -213,12 +185,12 @@ function buildOther(
 ): DictWordMeta {
   if (locale === "tr") {
     return {
-      title: `${german} anlamı, çeviri, örnek cümleler · Almanca ${level}`,
-      description: `${german} Almanca kelimesinin Türkçe anlamı: ${translation}. Örnek cümleler, gramer bilgisi, seviye ${level}.`,
+      title: `${german} ne demek (Türkçesi): ${translation} · Almanca ${level} kelime anlamı`,
+      description: `${german} Almanca kelimesinin Türkçe anlamı ve çevirisi: ${translation}. ${german} nedir, nasıl kullanılır, örnek cümleler. Seviye ${level}.`,
     };
   }
   return {
-    title: `${german} meaning, translation, examples · German ${level}`,
-    description: `${german}: German word meaning in English: ${translation}. Example sentences, grammar notes, level ${level}.`,
+    title: `${german} meaning in English: ${translation} · German ${level} word`,
+    description: `${german} German word meaning in English: ${translation}. Auch auf Englisch: ${translation}. What ${german} means, example sentences. Level ${level}.`,
   };
 }

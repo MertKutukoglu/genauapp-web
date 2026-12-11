@@ -12,6 +12,7 @@ import {
   getRelations,
   getReverseLookup,
 } from "@/lib/dictionary/data";
+import { shouldIndexReverse } from "@/lib/dictionary/reverseIndexing";
 import { buildReverseMeta } from "@/lib/seo/dictReverseMeta";
 
 /**
@@ -65,9 +66,16 @@ export async function generateMetadata({
     return { title: "Kelime bulunamadı | GenauApp Sözlük" };
   }
   const { title, description } = buildReverseMeta(slug, "tr", matches);
+  // Phase 1 indexing gate (same policy as /en/[slug]).
+  const bestRank = matches.reduce<number | null>((min, m) => {
+    if (m.frequency_rank === null) return min;
+    return min === null || m.frequency_rank < min ? m.frequency_rank : min;
+  }, null);
+  const indexable = shouldIndexReverse(bestRank);
   return {
     title,
     description,
+    robots: indexable ? undefined : { index: false, follow: true },
     alternates: {
       canonical: `/tr/nedir/${slug}`,
     },

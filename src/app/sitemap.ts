@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { BLOG_POSTS } from "@/content/blog/posts";
 import { getReverseSlugs, getTopSlugs } from "@/lib/dictionary/data";
+import { shouldIndexReverse } from "@/lib/dictionary/reverseIndexing";
 
 /**
  * sitemap.xml, the public surface we want indexed.
@@ -234,29 +235,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Reverse-lookup pages (/en/<slug>, /tr/nedir/<slug>): Phase 1
-  // only submits the top N slugs by best_rank per lang, to stay
-  // clear of Google's scaled-content thresholds while we prove the
-  // format. Every other reverse slug stays reachable (route still
-  // renders) but is left out of the sitemap until GSC shows
-  // impressions on this batch. Lift REVERSE_PHASE1_CAP in stages
-  // (500 -> 1500 -> all) based on GSC signal.
+  // only submits slugs whose best-matched entry is at or above the
+  // REVERSE_INDEX_RANK_CEILING in frequency. Everything else still
+  // renders and 200s on a direct visit, but carries
+  // `noindex, follow` so Google does not read the full ~16.5k set
+  // as scaled content before it has ranked the gated batch.
+  //
+  // The same helper (shouldIndexReverse) runs in the route's
+  // generateMetadata, so a page's sitemap inclusion and its own
+  // robots meta can never drift.
   //
   // Reverse pages are NOT paired with DE word pages via hreflang:
   // they answer a different query intent (/en/house and
   // /dictionary/haus are different answers for different searches)
   // and must each carry their own canonical, with no alternates
   // mapping.
-  const REVERSE_PHASE1_CAP = 500;
   const [enReverse, trReverse] = await Promise.all([
     getReverseSlugs("en"),
     getReverseSlugs("tr"),
   ]);
 
-  const topEnReverse = enReverse
-    .filter((r) => r.best_rank !== null)
-    .sort((a, b) => (a.best_rank ?? 1e9) - (b.best_rank ?? 1e9))
-    .slice(0, REVERSE_PHASE1_CAP);
-  for (const row of topEnReverse) {
+  for (const row of enReverse) {
+    if (!shouldIndexReverse(row.best_rank)) continue;
     entries.push({
       url: `${BASE}/en/${row.slug}`,
       lastModified: now,
@@ -265,11 +265,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  const topTrReverse = trReverse
-    .filter((r) => r.best_rank !== null)
-    .sort((a, b) => (a.best_rank ?? 1e9) - (b.best_rank ?? 1e9))
-    .slice(0, REVERSE_PHASE1_CAP);
-  for (const row of topTrReverse) {
+  for (const row of trReverse) {
+    if (!shouldIndexReverse(row.best_rank)) continue;
     entries.push({
       url: `${BASE}/tr/nedir/${row.slug}`,
       lastModified: now,

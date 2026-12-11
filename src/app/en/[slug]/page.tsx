@@ -12,6 +12,7 @@ import {
   getRelations,
   getReverseLookup,
 } from "@/lib/dictionary/data";
+import { shouldIndexReverse } from "@/lib/dictionary/reverseIndexing";
 import { buildReverseMeta } from "@/lib/seo/dictReverseMeta";
 
 /**
@@ -69,9 +70,19 @@ export async function generateMetadata({
     return { title: "Not found | GenauApp Dictionary" };
   }
   const { title, description } = buildReverseMeta(slug, "en", matches);
+  // Phase 1 indexing gate: only slugs whose best match clears the
+  // rank ceiling go into Google's index. Lower-signal slugs still
+  // render, just `noindex, follow` so direct links work and the
+  // link to the full German entry still passes signal.
+  const bestRank = matches.reduce<number | null>((min, m) => {
+    if (m.frequency_rank === null) return min;
+    return min === null || m.frequency_rank < min ? m.frequency_rank : min;
+  }, null);
+  const indexable = shouldIndexReverse(bestRank);
   return {
     title,
     description,
+    robots: indexable ? undefined : { index: false, follow: true },
     alternates: {
       // Self canonical: each reverse page answers its own query
       // intent and must keep its own index slot. Do NOT point back
